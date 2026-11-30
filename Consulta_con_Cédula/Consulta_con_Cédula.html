@@ -3,632 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consulta de Simulacros, Trayectoria y Metas</title>
+  <title>Resultado de Simulacro</title>
   <style>
-    :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --teal: #0d9488;
-      --success-bg: #ecfdf5;
-      --success-bd: #10b981;
-      --success-txt: #065f46;
-      --error-bg: #fef2f2;
-      --error-bd: #ef4444;
-      --error-txt: #991b1b;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      padding: 2rem 1rem 3rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f3f6fa;
+      color: #0f172a;
+      padding: 2rem 1rem;
     }
-
-    .wrap {
-      max-width: 900px;
+    .contenedor {
+      max-width: 720px;
       margin: 0 auto;
-    }
-
-    .top-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
       padding: 1.5rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 1.25rem;
     }
-
-    .top-bar h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 0.3rem;
-    }
-
-    .top-bar p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .search-row input {
+    h1 { font-size: 1.35rem; margin-bottom: 1rem; }
+    form { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+    input {
       flex: 1;
-      min-width: 220px;
-      padding: 0.75rem 1rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--ink);
-      font-size: 1rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .search-row input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-      background: var(--surface);
-    }
-
-    .search-row button {
-      padding: 0.75rem 1.4rem;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .search-row button:hover {
-      background: #1e40af;
-    }
-
-    .search-row button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .alert {
-      display: none;
-      padding: 0.9rem 1.1rem;
-      border-radius: 10px;
-      margin-bottom: 1.25rem;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-
-    .alert.error {
-      display: block;
-      background: var(--error-bg);
-      border: 1px solid var(--error-bd);
-      color: var(--error-txt);
-    }
-
-    .alert.success {
-      display: block;
-      background: var(--success-bg);
-      border: 1px solid var(--success-bd);
-      color: var(--success-txt);
-    }
-
-    .dashboard {
-      display: none;
-    }
-
-    .dashboard.visible {
-      display: block;
-    }
-
-    .student-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .student-meta .id-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .student-meta .sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 0.2rem;
-    }
-
-    .selector-box {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      padding: 0.55rem 0.85rem;
-      border-radius: 10px;
-    }
-
-    .selector-box label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .selector-box select {
-      padding: 0.4rem 0.65rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      border: 1px solid #93c5fd;
-      background: var(--surface);
-      color: var(--ink);
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #fff;
       font-weight: 600;
-      font-size: 0.9rem;
       cursor: pointer;
     }
-
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.35rem 1.5rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 1.25rem;
-    }
-
-    .section-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .error {
+      display: none;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
       margin-bottom: 1rem;
-      gap: 0.5rem;
-      flex-wrap: wrap;
     }
-
-    .section-title h2 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .pill {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-    }
-
-    .kpi-grid {
+    .resultado { display: none; }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 0.85rem;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
     }
-
-    .kpi {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem 1rem;
+    .tarjeta {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.8rem;
     }
-
-    .kpi .lbl {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 0.3rem;
-    }
-
-    .kpi .val {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .kpi .val.accent {
-      color: var(--primary);
-    }
-
-    .kpi .val.teal {
-      color: var(--teal);
-    }
-
-    .chart-wrapper {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    svg.chart {
-      width: 100%;
-      min-width: 480px;
-      height: 250px;
-      display: block;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.1rem;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 0.65rem;
-    }
-
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .foot-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 0.5rem;
-    }
+    .etiqueta { font-size: 0.78rem; color: #64748b; }
+    .valor { font-size: 1.2rem; font-weight: 700; margin-top: 0.25rem; }
+    .meta-info { margin-top: 0.75rem; font-size: 0.85rem; color: #475569; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-bar">
-      <h1>Consulta de Simulacros, Trayectoria y Metas</h1>
-      <p>Escribe el Identificador del estudiante para consultar su avance acumulado y seleccionar el simulacro a analizar.</p>
-      <form class="search-row" id="formConsulta">
-        <input
-          type="text"
-          id="inputIdentificador"
-          placeholder="Identificador del estudiante (ej. 1001131999)"
-          autocomplete="off"
-          required
-        />
-        <button type="submit" id="btnConsultar">Consultar</button>
-      </form>
-    </div>
+  <div class="contenedor">
+    <h1>Consulta de Simulacro</h1>
+    <form id="formConsulta">
+      <input type="text" id="campoId" placeholder="Identificador del estudiante (cédula)" required />
+      <button type="submit" id="btnBuscar">Consultar</button>
+    </form>
 
-    <div class="alert" id="alertBox"></div>
+    <div class="error" id="cajaError"></div>
 
-    <div class="dashboard" id="dashboard">
-      <div class="student-header">
-        <div class="student-meta">
-          <div class="id-title" id="lblEstudiante">—</div>
-          <div class="sub" id="lblGrupoSemestre">—</div>
-        </div>
-        <div class="selector-box">
-          <label for="selectSimulacro">Simulacro:</label>
-          <select id="selectSimulacro"></select>
-        </div>
+    <div class="resultado" id="cajaResultado">
+      <h2 id="tituloId"></h2>
+      <div class="meta-info" id="infoExtra"></div>
+      <div class="grid">
+        <div class="tarjeta"><div class="etiqueta">Simulacro</div><div class="valor" id="rSim"></div></div>
+        <div class="tarjeta"><div class="etiqueta">CL Actual (/40)</div><div class="valor" id="rCl"></div></div>
+        <div class="tarjeta"><div class="etiqueta">RL Actual (/40)</div><div class="valor" id="rRl"></div></div>
+        <div class="tarjeta"><div class="etiqueta">Total Actual (/80)</div><div class="valor" id="rTotal"></div></div>
+        <div class="tarjeta"><div class="etiqueta">Meta CL (/40)</div><div class="valor" id="rClMeta"></div></div>
+        <div class="tarjeta"><div class="etiqueta">Meta RL (/40)</div><div class="valor" id="rRlMeta"></div></div>
+        <div class="tarjeta"><div class="etiqueta">Meta Total (/80)</div><div class="valor" id="rTotalMeta"></div></div>
+        <div class="tarjeta"><div class="etiqueta">Rango Recomendado</div><div class="valor" id="rRango"></div></div>
       </div>
-
-      <div class="section-card">
-        <div class="section-title">
-          <h2>Gráfica de Puntaje Acumulado y Meta</h2>
-          <span class="pill" id="lblObjetivoBadge">OBJETIVO: —</span>
-        </div>
-        <div class="chart-wrapper">
-          <svg class="chart" id="chartSvg" viewBox="0 0 760 250"></svg>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:#1d4ed8;"></i> Total Actual (/80)</span>
-          <span><i class="dot" style="background:#0d9488;"></i> Meta Siguiente (/80)</span>
-          <span><i class="dot" style="background:#94a3b8;"></i> Simulacros posteriores al corte</span>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-title">
-          <h2>Puntaje del Simulacro Seleccionado</h2>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="lbl">CL Actual (/40)</div>
-            <div class="val" id="valClActual">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">RL Actual (/40)</div>
-            <div class="val" id="valRlActual">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Total Actual (/80)</div>
-            <div class="val accent" id="valTotalActual">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Simulacros Presentados</div>
-            <div class="val" id="valSimHechos">—</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-title">
-          <h2>Recomendación y Meta para el Siguiente Simulacro</h2>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="lbl">Meta CL (/40)</div>
-            <div class="val teal" id="valClMeta">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Meta RL (/40)</div>
-            <div class="val teal" id="valRlMeta">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Mínimo Recomendado (/80)</div>
-            <div class="val" id="valMinimo">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Meta Total (/80)</div>
-            <div class="val teal" id="valTotalMeta">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">Rango Recomendado</div>
-            <div class="val" id="valRango">—</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">% Meta sobre 80</div>
-            <div class="val accent" id="valPorcentaje">—</div>
-          </div>
-        </div>
-        <div class="foot-note" id="lblArchivoOrigen">Archivo origen: —</div>
-      </div>
+      <div class="meta-info" id="archivoOrigen"></div>
     </div>
   </div>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxz055Wp8qqaOD55-BMFl7VmLQqrM-0Qd1jePvLMXqMjvjeDxqrCrKdLp6VJnkFOVNa/exec";
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxz055Wp8qqaOD55-BMFl7VmLQqrM-0Qd1jePvLMXqMjvjeDxqrCrKdLp6VJnkFOVNa/exec";
 
-    const formConsulta = document.getElementById("formConsulta");
-    const inputIdentificador = document.getElementById("inputIdentificador");
-    const btnConsultar = document.getElementById("btnConsultar");
-    const alertBox = document.getElementById("alertBox");
-    const dashboard = document.getElementById("dashboard");
-    const selectSimulacro = document.getElementById("selectSimulacro");
-    const chartSvg = document.getElementById("chartSvg");
+    const form = document.getElementById("formConsulta");
+    const campoId = document.getElementById("campoId");
+    const btnBuscar = document.getElementById("btnBuscar");
+    const cajaError = document.getElementById("cajaError");
+    const cajaResultado = document.getElementById("cajaResultado");
 
-    let datosActualesEstudiante = null;
-
-    function mostrarAlerta(tipo, mensaje) {
-      alertBox.className = "alert " + tipo;
-      alertBox.textContent = mensaje;
+    function mostrarError(msg) {
+      cajaResultado.style.display = "none";
+      cajaError.style.display = "block";
+      cajaError.textContent = msg;
     }
 
-    function ocultarAlerta() {
-      alertBox.className = "alert";
-      alertBox.textContent = "";
-    }
-
-    function consultarConJsonp(url) {
+    function consultarJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = "cbSim_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const script = document.createElement("script");
         const sep = url.includes("?") ? "&" : "?";
 
-        const limpiar = () => {
-          delete window[cbName];
+        function limpiar() {
+          delete window[cb];
           if (script.parentNode) script.parentNode.removeChild(script);
-        };
+        }
 
-        window[cbName] = (data) => {
+        window[cb] = (data) => {
           limpiar();
           resolve(data);
         };
-
         script.onerror = () => {
           limpiar();
-          reject(new Error("No se pudo conectar con el servidor de consulta."));
+          reject(new Error("Error de conexión con el script."));
         };
-
-        script.src = `${url}${sep}callback=${cbName}`;
+        script.src = url + sep + "callback=" + cb;
         document.body.appendChild(script);
       });
     }
 
-    async function fetchDatosIdentificador(idValor) {
-      const url = `${WEB_APP_URL}?identificador=${encodeURIComponent(idValor)}`;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Error de red: " + res.status);
-        return await res.json();
-      } catch (_) {
-        return await consultarConJsonp(url);
-      }
-    }
-
-    function dibujarGrafica(cortes, simSeleccionado) {
-      const W = 760;
-      const H = 250;
-      const padL = 46;
-      const padR = 24;
-      const padT = 22;
-      const padB = 38;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const puntos = cortes.map((c) => ({
-        sim: Number(c.simulacro),
-        actual: Number(c.totalActual80) || 0,
-        meta: Number(c.totalMeta80) || 0
-      }));
-
-      const n = puntos.length;
-      if (n === 0) {
-        chartSvg.innerHTML = "";
-        return;
-      }
-
-      const xPos = (idx) => {
-        if (n === 1) return padL + plotW / 2;
-        return padL + (idx / (n - 1)) * plotW;
-      };
-
-      const yPos = (val) => {
-        const clamped = Math.max(0, Math.min(80, val));
-        return padT + plotH - (clamped / 80) * plotH;
-      };
-
-      let svgParts = [];
-
-      [0, 20, 40, 60, 80].forEach((tick) => {
-        const y = yPos(tick);
-        svgParts.push(
-          `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" />`
-        );
-        svgParts.push(
-          `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${tick}</text>`
-        );
-      });
-
-      const lineActualPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.actual)}`).join(" ");
-      svgParts.push(
-        `<polyline fill="none" stroke="#1d4ed8" stroke-width="3" points="${lineActualPts}" />`
-      );
-
-      const lineMetaPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.meta)}`).join(" ");
-      svgParts.push(
-        `<polyline fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4" points="${lineMetaPts}" />`
-      );
-
-      puntos.forEach((p, idx) => {
-        const cx = xPos(idx);
-        const cyAct = yPos(p.actual);
-        const cyMeta = yPos(p.meta);
-        const esActivo = p.sim === Number(simSeleccionado);
-        const esPosterior = p.sim > Number(simSeleccionado);
-        const colorPunto = esPosterior ? "#94a3b8" : "#1d4ed8";
-
-        svgParts.push(
-          `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="${esActivo ? "700" : "500"}" fill="${esActivo ? "#1d4ed8" : "#475569"}">Sim ${p.sim}</text>`
-        );
-
-        if (esActivo) {
-          svgParts.push(
-            `<circle cx="${cx}" cy="${cyAct}" r="9" fill="rgba(29,78,216,0.16)" />`
-          );
-        }
-
-        svgParts.push(
-          `<circle cx="${cx}" cy="${cyAct}" r="${esActivo ? 5.5 : 4}" fill="${colorPunto}" stroke="#ffffff" stroke-width="1.5" />`
-        );
-        svgParts.push(
-          `<text x="${cx}" y="${cyAct - 9}" text-anchor="middle" font-size="11" font-weight="600" fill="${colorPunto}">${p.actual}</text>`
-        );
-
-        svgParts.push(
-          `<circle cx="${cx}" cy="${cyMeta}" r="3.5" fill="#0d9488" />`
-        );
-      });
-
-      chartSvg.innerHTML = svgParts.join("");
-    }
-
-    function renderizarCorteSeleccionado() {
-      if (!datosActualesEstudiante || !Array.isArray(datosActualesEstudiante.cortes)) return;
-      const cortes = datosActualesEstudiante.cortes;
-      const simElegido = Number(selectSimulacro.value);
-      const corte = cortes.find((c) => Number(c.simulacro) === simElegido) || cortes[cortes.length - 1];
-
-      document.getElementById("lblObjetivoBadge").textContent = "OBJETIVO: " + (corte.objetivo || "—");
-      document.getElementById("valClActual").textContent = corte.clActual40;
-      document.getElementById("valRlActual").textContent = corte.rlActual40;
-      document.getElementById("valTotalActual").textContent = corte.totalActual80;
-      document.getElementById("valSimHechos").textContent = corte.simulacrosHechos || corte.simulacro;
-
-      document.getElementById("valClMeta").textContent = corte.clMeta40;
-      document.getElementById("valRlMeta").textContent = corte.rlMeta40;
-      document.getElementById("valMinimo").textContent = corte.minimoRecomendado80;
-      document.getElementById("valTotalMeta").textContent = corte.totalMeta80;
-      document.getElementById("valRango").textContent = corte.rangoRecomendado80 || "—";
-      document.getElementById("valPorcentaje").textContent = corte.porcentajeMeta ? `${corte.porcentajeMeta}%` : "—";
-      document.getElementById("lblArchivoOrigen").textContent = `Archivo origen: ${datosActualesEstudiante.archivoOrigen || "—"}`;
-
-      dibujarGrafica(cortes, corte.simulacro);
-
-      if (corte.completado && corte.mensaje) {
-        mostrarAlerta("success", corte.mensaje);
-      } else {
-        ocultarAlerta();
-      }
-    }
-
-    function inicializarDashboard(data) {
-      datosActualesEstudiante = data;
-      dashboard.classList.add("visible");
-
-      document.getElementById("lblEstudiante").textContent = `Identificador: ${data.identificador}`;
-      const grupo = data.grupo || "Grupo";
-      const semestre = data.semestre || "Semestre";
-      document.getElementById("lblGrupoSemestre").textContent = `${grupo} · ${semestre}`;
-
-      selectSimulacro.innerHTML = "";
-      (data.cortes || []).forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.simulacro;
-        opt.textContent = `Simulacro ${c.simulacro} (Total: ${c.totalActual80}/80)`;
-        selectSimulacro.appendChild(opt);
-      });
-
-      const ultimoSim = (data.cortes && data.cortes.length > 0)
-        ? data.cortes[data.cortes.length - 1].simulacro
-        : "";
-      if (ultimoSim !== "") {
-        selectSimulacro.value = String(ultimoSim);
-      }
-
-      renderizarCorteSeleccionado();
-    }
-
-    selectSimulacro.addEventListener("change", renderizarCorteSeleccionado);
-
-    formConsulta.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const idValor = inputIdentificador.value.trim();
-      if (!idValor) return;
+      const id = campoId.value.trim();
+      if (!id) return;
 
-      btnConsultar.disabled = true;
-      btnConsultar.textContent = "Consultando...";
-      dashboard.classList.remove("visible");
-      ocultarAlerta();
+      cajaError.style.display = "none";
+      cajaResultado.style.display = "none";
+      btnBuscar.disabled = true;
+      btnBuscar.textContent = "Buscando...";
+
+      const url = URL_SCRIPT + "?identificador=" + encodeURIComponent(id);
 
       try {
-        const data = await fetchDatosIdentificador(idValor);
-        if (!data || !data.ok) {
-          mostrarAlerta("error", (data && data.error) || "No se encontró información para ese identificador.");
-        } else {
-          inicializarDashboard(data);
+        let data;
+        try {
+          const resp = await fetch(url);
+          data = await resp.json();
+        } catch (_) {
+          data = await consultarJsonp(url);
         }
+
+        if (!data || !data.ok) {
+          mostrarError((data && data.error) || "No se encontraron datos.");
+          return;
+        }
+
+        document.getElementById("tituloId").textContent = "Identificador: " + data.identificador;
+        document.getElementById("infoExtra").textContent =
+          [data.grupo, data.semestre, data.objetivo ? "Objetivo: " + data.objetivo : ""].filter(Boolean).join(" · ");
+        document.getElementById("rSim").textContent = data.simulacro || "—";
+        document.getElementById("rCl").textContent = data.clActual || "—";
+        document.getElementById("rRl").textContent = data.rlActual || "—";
+        document.getElementById("rTotal").textContent = data.totalActual || "—";
+        document.getElementById("rClMeta").textContent = data.clMeta || "—";
+        document.getElementById("rRlMeta").textContent = data.rlMeta || "—";
+        document.getElementById("rTotalMeta").textContent = data.totalMeta || "—";
+        document.getElementById("rRango").textContent = data.rangoRecomendado || "—";
+        document.getElementById("archivoOrigen").textContent = data.archivo ? "Archivo: " + data.archivo : "";
+
+        cajaResultado.style.display = "block";
       } catch (err) {
-        mostrarAlerta("error", err.message || "Ocurrió un error al consultar.");
+        mostrarError(err.message || "Error al consultar.");
       } finally {
-        btnConsultar.disabled = false;
-        btnConsultar.textContent = "Consultar";
+        btnBuscar.disabled = false;
+        btnBuscar.textContent = "Consultar";
       }
     });
   </script>
