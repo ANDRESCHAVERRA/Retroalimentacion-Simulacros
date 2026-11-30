@@ -496,7 +496,6 @@
 
       let svgParts = [];
 
-      // Líneas horizontales y etiquetas de eje Y (0 a 80)
       [0, 20, 40, 60, 80].forEach((tick) => {
         const y = yPos(tick);
         svgParts.push(
@@ -507,19 +506,16 @@
         );
       });
 
-      // Línea de puntaje actual
       const lineActualPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.actual)}`).join(" ");
       svgParts.push(
         `<polyline fill="none" stroke="#1d4ed8" stroke-width="3" points="${lineActualPts}" />`
       );
 
-      // Línea punteada de meta proyectada
       const lineMetaPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.meta)}`).join(" ");
       svgParts.push(
         `<polyline fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4" points="${lineMetaPts}" />`
       );
 
-      // Puntos y etiquetas de eje X
       puntos.forEach((p, idx) => {
         const cx = xPos(idx);
         const cyAct = yPos(p.actual);
@@ -615,11 +611,6 @@
       e.preventDefault();
       const cedula = inputCedula.value.trim();
       if (!cedula) return;
-
-      if (!WEB_APP_URL || WEB_APP_URL.includes("TU_URL_DE_WEB_APP_AQUI")) {
-        mostrarAlerta("error", "Configura primero WEB_APP_URL con la URL de tu aplicación web en Apps Script.");
-        return;
-      }
 
       btnConsultar.disabled = true;
       btnConsultar.textContent = "Consultando...";
