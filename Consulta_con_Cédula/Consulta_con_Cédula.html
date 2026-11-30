@@ -3,92 +3,345 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resultado de Simulacro</title>
+  <title>Consulta de Simulacros — Trayectoria y Metas</title>
   <style>
+    :root {
+      --bg: #fffaf5;
+      --surface: #ffffff;
+      --surface-soft: #fff7ed;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --orange: #ea580c;
+      --orange-bright: #f97316;
+      --orange-dark: #c2410c;
+      --orange-border: #fdba74;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --border: #fed7aa;
+      --card-border: #e7e5e4;
+      --radius: 14px;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f3f6fa;
-      color: #0f172a;
-      padding: 2rem 1rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 2rem 1rem 3rem;
+      min-height: 100vh;
     }
+
     .contenedor {
-      max-width: 720px;
+      max-width: 860px;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 1.5rem;
     }
-    h1 { font-size: 1.35rem; margin-bottom: 1rem; }
-    form { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.06);
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitulo {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+
+    form {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
     input {
       flex: 1;
-      padding: 0.7rem 0.9rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      min-width: 210px;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--orange-border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
       font-size: 1rem;
+      outline: none;
     }
+
+    input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+    }
+
     button {
-      padding: 0.7rem 1.2rem;
+      padding: 0.75rem 1.35rem;
       border: none;
-      border-radius: 8px;
-      background: #1d4ed8;
-      color: #fff;
-      font-weight: 600;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
+      transition: background 0.18s ease;
     }
+
+    button:hover {
+      background: var(--orange-dark);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .error {
       display: none;
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1px solid #fda4af;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      font-weight: 500;
     }
-    .resultado { display: none; }
+
+    .resultado {
+      display: none;
+    }
+
+    .resultado.visible {
+      display: block;
+    }
+
+    .cabecera-estudiante {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cabecera-estudiante h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .meta-info {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .selector-sim {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--orange-border);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+    }
+
+    .selector-sim label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--orange-dark);
+    }
+
+    .selector-sim select {
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--orange-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .titulo-seccion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .titulo-seccion h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge-naranja {
+      background: var(--surface-soft);
+      color: var(--orange-dark);
+      border: 1px solid var(--orange-border);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .grafica-caja {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.grafica {
+      width: 100%;
+      min-width: 500px;
+      height: 260px;
+      display: block;
+    }
+
+    .nodo-sim {
+      cursor: pointer;
+    }
+
+    .leyenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .leyenda span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .punto {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 0.75rem;
-      margin-top: 1rem;
+      margin-top: 0.75rem;
     }
+
     .tarjeta {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0.8rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
     }
-    .etiqueta { font-size: 0.78rem; color: #64748b; }
-    .valor { font-size: 1.2rem; font-weight: 700; margin-top: 0.25rem; }
-    .meta-info { margin-top: 0.75rem; font-size: 0.85rem; color: #475569; }
+
+    .tarjeta.destacada {
+      background: #ffffff;
+      border: 1.5px solid var(--orange-bright);
+    }
+
+    .tarjeta.recomendada {
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+    }
+
+    .etiqueta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .valor {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-top: 0.25rem;
+      color: var(--ink);
+    }
+
+    .valor.naranja {
+      color: var(--orange);
+    }
+
+    .valor.indigo {
+      color: var(--indigo);
+    }
+
+    .pie-archivo {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <div class="contenedor">
-    <h1>Consulta de Simulacro</h1>
-    <form id="formConsulta">
-      <input type="text" id="campoId" placeholder="Identificador del estudiante (cédula)" required />
-      <button type="submit" id="btnBuscar">Consultar</button>
-    </form>
+    <div class="panel">
+      <h1>Consulta de Simulacro</h1>
+      <p class="subtitulo">Ingresa el Identificador del estudiante para ver su trayectoria, seleccionar el simulacro y revisar la meta recomendada.</p>
+      <form id="formConsulta">
+        <input type="text" id="campoId" placeholder="Identificador del estudiante (cédula)" required />
+        <button type="submit" id="btnBuscar">Consultar</button>
+      </form>
+    </div>
 
     <div class="error" id="cajaError"></div>
 
     <div class="resultado" id="cajaResultado">
-      <h2 id="tituloId"></h2>
-      <div class="meta-info" id="infoExtra"></div>
-      <div class="grid">
-        <div class="tarjeta"><div class="etiqueta">Simulacro</div><div class="valor" id="rSim"></div></div>
-        <div class="tarjeta"><div class="etiqueta">CL Actual (/40)</div><div class="valor" id="rCl"></div></div>
-        <div class="tarjeta"><div class="etiqueta">RL Actual (/40)</div><div class="valor" id="rRl"></div></div>
-        <div class="tarjeta"><div class="etiqueta">Total Actual (/80)</div><div class="valor" id="rTotal"></div></div>
-        <div class="tarjeta"><div class="etiqueta">Meta CL (/40)</div><div class="valor" id="rClMeta"></div></div>
-        <div class="tarjeta"><div class="etiqueta">Meta RL (/40)</div><div class="valor" id="rRlMeta"></div></div>
-        <div class="tarjeta"><div class="etiqueta">Meta Total (/80)</div><div class="valor" id="rTotalMeta"></div></div>
-        <div class="tarjeta"><div class="etiqueta">Rango Recomendado</div><div class="valor" id="rRango"></div></div>
+      <div class="panel">
+        <div class="cabecera-estudiante">
+          <div>
+            <h2 id="tituloId"></h2>
+            <div class="meta-info" id="infoExtra"></div>
+          </div>
+          <div class="selector-sim">
+            <label for="selectorSimulacro">Simulacro:</label>
+            <select id="selectorSimulacro"></select>
+          </div>
+        </div>
+
+        <div class="titulo-seccion">
+          <h3>Historia en el Tiempo — Puntaje Actual vs. Recomendado</h3>
+          <span class="badge-naranja" id="badgeSimActivo">Simulacro activo: —</span>
+        </div>
+        <div class="grafica-caja">
+          <svg class="grafica" id="graficaSvg" viewBox="0 0 780 260"></svg>
+        </div>
+        <div class="leyenda">
+          <span><i class="punto" style="background:#ea580c;"></i> Puntaje Actual (/80) — clic para seleccionar</span>
+          <span><i class="punto" style="background:#4f46e5;"></i> Puntaje Recomendado / Meta (/80)</span>
+          <span>Haz clic en cualquier punto del simulacro en la gráfica para cambiar</span>
+        </div>
       </div>
-      <div class="meta-info" id="archivoOrigen"></div>
+
+      <div class="panel">
+        <div class="titulo-seccion">
+          <h3>Detalle del Simulacro Seleccionado</h3>
+          <span class="badge-naranja" id="badgeObjetivo">Objetivo: —</span>
+        </div>
+        <div class="grid">
+          <div class="tarjeta"><div class="etiqueta">Simulacro</div><div class="valor" id="rSim"></div></div>
+          <div class="tarjeta"><div class="etiqueta">CL Actual (/40)</div><div class="valor" id="rCl"></div></div>
+          <div class="tarjeta"><div class="etiqueta">RL Actual (/40)</div><div class="valor" id="rRl"></div></div>
+          <div class="tarjeta destacada"><div class="etiqueta">Total Actual (/80)</div><div class="valor naranja" id="rTotal"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta">Meta CL (/40)</div><div class="valor indigo" id="rClMeta"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta">Meta RL (/40)</div><div class="valor indigo" id="rRlMeta"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta">Puntaje Recomendado / Meta (/80)</div><div class="valor indigo" id="rTotalMeta"></div></div>
+          <div class="tarjeta"><div class="etiqueta">Rango Recomendado</div><div class="valor" id="rRango"></div></div>
+        </div>
+        <div class="pie-archivo" id="archivoOrigen"></div>
+      </div>
     </div>
   </div>
 
@@ -100,9 +353,13 @@
     const btnBuscar = document.getElementById("btnBuscar");
     const cajaError = document.getElementById("cajaError");
     const cajaResultado = document.getElementById("cajaResultado");
+    const selectorSimulacro = document.getElementById("selectorSimulacro");
+    const graficaSvg = document.getElementById("graficaSvg");
+
+    let datosEstudiante = null;
 
     function mostrarError(msg) {
-      cajaResultado.style.display = "none";
+      cajaResultado.classList.remove("visible");
       cajaError.style.display = "block";
       cajaError.textContent = msg;
     }
@@ -131,13 +388,128 @@
       });
     }
 
+    function obtenerCortesNormalizados(data) {
+      if (Array.isArray(data.cortes) && data.cortes.length > 0) {
+        return data.cortes;
+      }
+      return [{
+        simulacro: Number(data.simulacro || 1),
+        objetivo: data.objetivo || "",
+        clActual: parseFloat(data.clActual) || 0,
+        rlActual: parseFloat(data.rlActual) || 0,
+        totalActual: parseFloat(data.totalActual) || 0,
+        clMeta: parseFloat(data.clMeta) || 0,
+        rlMeta: parseFloat(data.rlMeta) || 0,
+        totalMeta: parseFloat(data.totalMeta) || 0,
+        rangoRecomendado: data.rangoRecomendado || "",
+        archivo: data.archivo || ""
+      }];
+    }
+
+    function seleccionarSimulacro(numSim) {
+      if (!datosEstudiante) return;
+      const cortes = obtenerCortesNormalizados(datosEstudiante);
+      const corte = cortes.find((c) => Number(c.simulacro) === Number(numSim)) || cortes[cortes.length - 1];
+
+      selectorSimulacro.value = String(corte.simulacro);
+      document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + corte.simulacro;
+      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + (corte.objetivo || "—");
+
+      document.getElementById("infoExtra").textContent = [
+        datosEstudiante.grupo,
+        datosEstudiante.semestre,
+        corte.objetivo ? "Objetivo: " + corte.objetivo : ""
+      ].filter(Boolean).join(" · ");
+
+      document.getElementById("rSim").textContent = corte.simulacro || "—";
+      document.getElementById("rCl").textContent = corte.clActual;
+      document.getElementById("rRl").textContent = corte.rlActual;
+      document.getElementById("rTotal").textContent = corte.totalActual;
+      document.getElementById("rClMeta").textContent = corte.clMeta;
+      document.getElementById("rRlMeta").textContent = corte.rlMeta;
+      document.getElementById("rTotalMeta").textContent = corte.totalMeta;
+      document.getElementById("rRango").textContent = corte.rangoRecomendado || "—";
+      document.getElementById("archivoOrigen").textContent = corte.archivo ? "Archivo: " + corte.archivo : "";
+
+      dibujarGrafica(cortes, corte.simulacro);
+    }
+
+    function dibujarGrafica(cortes, simActivo) {
+      const W = 780;
+      const H = 260;
+      const padL = 48;
+      const padR = 28;
+      const padT = 24;
+      const padB = 40;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const n = cortes.length;
+      const xPos = (idx) => (n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW);
+      const yPos = (val) => {
+        const v = Math.max(0, Math.min(80, Number(val) || 0));
+        return padT + plotH - (v / 80) * plotH;
+      };
+
+      const parts = [];
+
+      [0, 20, 40, 60, 80].forEach((tick) => {
+        const y = yPos(tick);
+        parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f5f5f4" stroke-width="1.5" />`);
+        parts.push(`<text x="${padL - 9}" y="${y + 4}" text-anchor="end" font-size="11" fill="#78716c">${tick}</text>`);
+      });
+
+      if (n > 1) {
+        const ptsActual = cortes.map((c, i) => `${xPos(i)},${yPos(c.totalActual)}`).join(" ");
+        const ptsMeta = cortes.map((c, i) => `${xPos(i)},${yPos(c.totalMeta)}`).join(" ");
+        parts.push(`<polyline fill="none" stroke="#ea580c" stroke-width="3" points="${ptsActual}" />`);
+        parts.push(`<polyline fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="6 4" points="${ptsMeta}" />`);
+      }
+
+      cortes.forEach((c, i) => {
+        const cx = xPos(i);
+        const cyAct = yPos(c.totalActual);
+        const cyMeta = yPos(c.totalMeta);
+        const esSel = Number(c.simulacro) === Number(simActivo);
+
+        parts.push(`<g class="nodo-sim" data-sim="${c.simulacro}">`);
+        parts.push(`<rect x="${cx - 28}" y="${padT}" width="56" height="${plotH + 20}" fill="transparent" />`);
+
+        if (esSel) {
+          parts.push(`<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#fed7aa" stroke-width="2" />`);
+          parts.push(`<circle cx="${cx}" cy="${cyAct}" r="11" fill="rgba(234, 88, 12, 0.18)" />`);
+        }
+
+        parts.push(`<circle cx="${cx}" cy="${cyMeta}" r="${esSel ? 5.5 : 4.5}" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5" />`);
+        parts.push(`<text x="${cx}" y="${cyMeta - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#4f46e5">Meta ${c.totalMeta}</text>`);
+
+        parts.push(`<circle cx="${cx}" cy="${cyAct}" r="${esSel ? 6.5 : 5}" fill="#ea580c" stroke="#ffffff" stroke-width="2" />`);
+        parts.push(`<text x="${cx}" y="${cyAct + 17}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c2410c">${c.totalActual}</text>`);
+
+        parts.push(`<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${esSel ? "800" : "600"}" fill="${esSel ? "#ea580c" : "#57534e"}">Sim ${c.simulacro}</text>`);
+        parts.push(`</g>`);
+      });
+
+      graficaSvg.innerHTML = parts.join("");
+
+      graficaSvg.querySelectorAll(".nodo-sim").forEach((el) => {
+        el.addEventListener("click", () => {
+          seleccionarSimulacro(el.getAttribute("data-sim"));
+        });
+      });
+    }
+
+    selectorSimulacro.addEventListener("change", () => {
+      seleccionarSimulacro(selectorSimulacro.value);
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = campoId.value.trim();
       if (!id) return;
 
       cajaError.style.display = "none";
-      cajaResultado.style.display = "none";
+      cajaResultado.classList.remove("visible");
       btnBuscar.disabled = true;
       btnBuscar.textContent = "Buscando...";
 
@@ -157,20 +529,20 @@
           return;
         }
 
-        document.getElementById("tituloId").textContent = "Identificador: " + data.identificador;
-        document.getElementById("infoExtra").textContent =
-          [data.grupo, data.semestre, data.objetivo ? "Objetivo: " + data.objetivo : ""].filter(Boolean).join(" · ");
-        document.getElementById("rSim").textContent = data.simulacro || "—";
-        document.getElementById("rCl").textContent = data.clActual || "—";
-        document.getElementById("rRl").textContent = data.rlActual || "—";
-        document.getElementById("rTotal").textContent = data.totalActual || "—";
-        document.getElementById("rClMeta").textContent = data.clMeta || "—";
-        document.getElementById("rRlMeta").textContent = data.rlMeta || "—";
-        document.getElementById("rTotalMeta").textContent = data.totalMeta || "—";
-        document.getElementById("rRango").textContent = data.rangoRecomendado || "—";
-        document.getElementById("archivoOrigen").textContent = data.archivo ? "Archivo: " + data.archivo : "";
+        datosEstudiante = data;
+        const cortes = obtenerCortesNormalizados(data);
 
-        cajaResultado.style.display = "block";
+        selectorSimulacro.innerHTML = "";
+        cortes.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = String(c.simulacro);
+          opt.textContent = `Simulacro ${c.simulacro} (${c.totalActual}/80)`;
+          selectorSimulacro.appendChild(opt);
+        });
+
+        document.getElementById("tituloId").textContent = "Identificador: " + data.identificador;
+        cajaResultado.classList.add("visible");
+        seleccionarSimulacro(cortes[cortes.length - 1].simulacro);
       } catch (err) {
         mostrarError(err.message || "Error al consultar.");
       } finally {
