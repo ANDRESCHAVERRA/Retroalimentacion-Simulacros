@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta por Cédula — Simulacros y Meta Siguiente</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-soft: #ffedd5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fed7aa;
+      --ok-bg: #dcfce7;
+      --ok-txt: #166534;
+      --bad-bg: #fee2e2;
+      --bad-txt: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(249,115,22,0.08);
+    }
+    .header h1 { margin: 0 0 6px; color: var(--orange-dark); font-size: 1.5rem; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .search-box { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .search-box input {
+      flex: 1; min-width: 240px; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 1rem; outline: none;
+    }
+    .search-box input:focus { border-color: var(--orange); }
+    .btn {
+      background: var(--orange); color: #fff; border: none; padding: 12px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer;
+    }
+    .btn:hover { background: var(--orange-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert-err {
+      display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 18px;
+    }
+    .grid-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; text-align: center;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.4rem; font-weight: 700; color: var(--orange-dark); margin-top: 4px; }
+    .meta-banner {
+      background: var(--orange-soft); border: 1.5px solid var(--orange);
+      border-radius: 14px; padding: 18px 22px; margin-bottom: 20px;
+    }
+    .meta-banner h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--orange-dark); }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    }
+    .meta-item { background: #fff; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .meta-item span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .meta-item strong { font-size: 1.2rem; color: var(--text); }
+    .charts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px; margin-bottom: 20px;
+    }
+    .chart-card, .table-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      margin-bottom: 20px;
+    }
+    .chart-card h3, .table-card h3 { margin: 0 0 12px; font-size: 1rem; color: var(--text); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--orange-soft); color: var(--orange-dark); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #f3f4f6; text-align: left; }
+    th { background: #fff7ed; color: var(--orange-dark); font-weight: 600; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-txt); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-txt); padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
+    #resultados { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Consulta de Simulacros y Meta Siguiente</h1>
+      <p>Ingresa únicamente el número de cédula (<strong>Identificador del estudiante</strong>) para consultar tus resultados, gráficas y la meta recomendada para el siguiente simulacro (incluyendo <strong>SEMESTRE 2026-2</strong>).</p>
+      <div class="search-box">
+        <input id="inputCedula" type="text" placeholder="Ej. 1020112630" onkeydown="if(event.key==='Enter') consultar()" />
+        <button id="btnConsultar" class="btn" onclick="consultar()">Consultar</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="alert-err"></div>
+
+    <div id="resultados">
+      <div class="grid-kpis">
+        <div class="kpi"><div class="label">Cédula</div><div class="val" id="kpiCedula">-</div></div>
+        <div class="kpi"><div class="label">Semestre / Grupo</div><div class="val" id="kpiGrupo" style="font-size:1.05rem">-</div></div>
+        <div class="kpi"><div class="label">Simulacros Hechos</div><div class="val" id="kpiHechos">-</div></div>
+        <div class="kpi"><div class="label">Último Total (/80)</div><div class="val" id="kpiUltimoTotal">-</div></div>
+        <div class="kpi" id="cardScoreFinal" style="display:none;"><div class="label">Puntaje Real</div><div class="val" id="kpiScoreFinal">-</div></div>
+      </div>
+
+      <div id="metaBox" class="meta-banner"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Evolución Competencia Lectora (/40) y Razonamiento Lógico (/40)</h3>
+          <canvas id="chartAreas"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Puntaje Total (/80) y Porcentaje (%)</h3>
+          <canvas id="chartTotal"></canvas>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <h3>Retroalimentación Detallada por Simulacro</h3>
+        <div id="simTabs" class="tabs"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Área</th>
+                <th>Nivel</th>
+                <th>Tu Respuesta</th>
+                <th>Correcta</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaDetalleBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA URL QUE TE DA GOOGLE APPS SCRIPT AL IMPLEMENTAR COMO APLICACIÓN WEB
+    const WEB_APP_URL = "PEGA_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT";
+
+    let chartAreasInstance = null;
+    let chartTotalInstance = null;
+    let simulacrosActuales = [];
+
+    async function consultar() {
+      const input = document.getElementById("inputCedula");
+      const btn = document.getElementById("btnConsultar");
+      const errBox = document.getElementById("errorBox");
+      const resBox = document.getElementById("resultados");
+
+      const cedula = input.value.trim();
+      errBox.style.display = "none";
+
+      if (!cedula) {
+        errBox.textContent = "Por favor ingresa un número de cédula.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      if (!WEB_APP_URL || WEB_APP_URL.indexOf("PEGA_AQUI") !== -1) {
+        errBox.textContent = "Pega primero la URL de tu Web App de Google Apps Script en WEB_APP_URL.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Consultando...";
+
+      try {
+        const url = WEB_APP_URL + "?action=consultarPorCedula&cedula=" + encodeURIComponent(cedula);
+        const resp = await fetch(url);
+        const data = await resp.json();
+
+        if (data.error) {
+          resBox.style.display = "none";
+          errBox.textContent = data.error;
+          errBox.style.display = "block";
+          return;
+        }
+
+        renderizar(data);
+        resBox.style.display = "block";
+      } catch (e) {
+        resBox.style.display = "none";
+        errBox.textContent = "Error al conectar con el servicio: " + e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Consultar";
+      }
+    }
+
+    function renderizar(data) {
+      document.getElementById("kpiCedula").textContent = data.cedula || "-";
+      document.getElementById("kpiGrupo").textContent = (data.semestre || "") + " · " + (data.grupo || "");
+
+      const sims = Array.isArray(data.simulacros) ? data.simulacros : [];
+      simulacrosActuales = sims;
+      document.getElementById("kpiHechos").textContent = sims.length;
+
+      const ultimo = sims.length > 0 ? sims[sims.length - 1] : null;
+      document.getElementById("kpiUltimoTotal").textContent =
+        ultimo && ultimo.metricas ? ultimo.metricas.total80 : "-";
+
+      const cardScore = document.getElementById("cardScoreFinal");
+      if (data.scoreFinal !== null && data.scoreFinal !== undefined && String(data.scoreFinal).trim() !== "") {
+        document.getElementById("kpiScoreFinal").textContent = data.scoreFinal;
+        cardScore.style.display = "block";
+      } else {
+        cardScore.style.display = "none";
+      }
+
+      // Renderizar Meta Siguiente
+      const metaBox = document.getElementById("metaBox");
+      const m = data.metaSiguiente;
+
+      if (!m) {
+        metaBox.innerHTML = "<p style='margin:0;'>Sin meta calculada.</p>";
+      } else if (m.completado) {
+        metaBox.innerHTML =
+          "<h2>" + m.objetivo + "</h2>" +
+          "<p style='margin:0;font-weight:600;'>" + m.mensaje + "</p>";
+      } else {
+        metaBox.innerHTML =
+          "<h2>Meta Recomendada para " + m.objetivo + "</h2>" +
+          "<div class='meta-grid'>" +
+            "<div class='meta-item'><span>CL Meta (/40)</span><strong>" + m.CL_META_40 + "</strong></div>" +
+            "<div class='meta-item'><span>RL Meta (/40)</span><strong>" + m.RL_META_40 + "</strong></div>" +
+            "<div class='meta-item'><span>Mínimo (/80)</span><strong>" + m.MINIMO_RECOMENDADO_80 + "</strong></div>" +
+            "<div class='meta-item'><span>Total Meta (/80)</span><strong>" + m.TOTAL_META_80 + "</strong></div>" +
+            "<div class='meta-item'><span>Rango (/80)</span><strong>" + m.RANGO_RECOMENDADO_80 + "</strong></div>" +
+            "<div class='meta-item'><span>Porcentaje Meta</span><strong>" + m.PORCENTAJE_META + "%</strong></div>" +
+          "</div>";
+      }
+
+      // Renderizar Gráficas
+      const labels = sims.map(function (s) { return "Sim " + s.num; });
+      const clVals = sims.map(function (s) { return s.metricas ? s.metricas.cl40 : 0; });
+      const rlVals = sims.map(function (s) { return s.metricas ? s.metricas.rl40 : 0; });
+      const totVals = sims.map(function (s) { return s.metricas ? s.metricas.total80 : 0; });
+      const pctVals = sims.map(function (s) { return s.metricas ? s.metricas.porcentaje80 : 0; });
+
+      if (chartAreasInstance) chartAreasInstance.destroy();
+      chartAreasInstance = new Chart(document.getElementById("chartAreas"), {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "CL (/40)", data: clVals, borderColor: "#f97316", backgroundColor: "#fed7aa", tension: 0.25 },
+            { label: "RL (/40)", data: rlVals, borderColor: "#1f2937", backgroundColor: "#d1d5db", tension: 0.25 }
+          ]
+        }
+      });
+
+      if (chartTotalInstance) chartTotalInstance.destroy();
+      chartTotalInstance = new Chart(document.getElementById("chartTotal"), {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Total (/80)", data: totVals, backgroundColor: "#f97316" },
+            { label: "% Acierto", data: pctVals, backgroundColor: "#fdba74" }
+          ]
+        }
+      });
+
+      // Renderizar Pestañas de Retroalimentación
+      const tabsDiv = document.getElementById("simTabs");
+      tabsDiv.innerHTML = "";
+      sims.forEach(function (s, idx) {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (idx === sims.length - 1 ? " active" : "");
+        b.textContent = "Simulacro " + s.num;
+        b.onclick = function () {
+          document.querySelectorAll(".tab-btn").forEach(function (el) { el.classList.remove("active"); });
+          b.classList.add("active");
+          mostrarTablaSimulacro(s);
+        };
+        tabsDiv.appendChild(b);
+      });
+
+      if (sims.length > 0) {
+        mostrarTablaSimulacro(sims[sims.length - 1]);
+      }
+    }
+
+    function parsearCsvSimple(texto) {
+      const lineas = String(texto || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+      if (lineas.length === 0) return [];
+      const sep = (lineas[0].match(/;/g) || []).length > (lineas[0].match(/,/g) || []).length ? ";" : ",";
+      return lineas.map(function (l) {
+        return l.split(sep).map(function (c) { return c.trim().replace(/^"|"$/g, ""); });
+      });
+    }
+
+    function mostrarTablaSimulacro(simObj) {
+      const tbody = document.getElementById("tablaDetalleBody");
+      tbody.innerHTML = "";
+      const rows = parsearCsvSimple(simObj.csv);
+      if (rows.length < 2) return;
+
+      const headers = rows[0].map(function (h) {
+        return h.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      });
+      const idxNum = headers.findIndex(function (h) { return h === "#" || h.includes("num") || h.includes("preg"); });
+      const idxArea = headers.findIndex(function (h) { return h.includes("area"); });
+      const idxNivel = headers.findIndex(function (h) { return h.includes("nivel"); });
+      const idxResp = headers.findIndex(function (h) { return h.includes("respuesta"); });
+      const idxCorr = headers.findIndex(function (h) { return h.includes("correcta"); });
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const num = idxNum >= 0 ? r[idxNum] : i;
+        const area = idxArea >= 0 ? r[idxArea] : "-";
+        const nivel = idxNivel >= 0 ? r[idxNivel] : "-";
+        const resp = idxResp >= 0 ? (r[idxResp] || "-") : "-";
+        const corr = idxCorr >= 0 ? (r[idxCorr] || "-") : "-";
+        const ok = resp !== "-" && corr !== "-" && resp.toUpperCase() === corr.toUpperCase();
+
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + num + "</td>" +
+          "<td>" + area + "</td>" +
+          "<td>" + nivel + "</td>" +
+          "<td><strong>" + resp + "</strong></td>" +
+          "<td>" + corr + "</td>" +
+          "<td>" + (ok ? "<span class='badge-ok'>Correcta</span>" : "<span class='badge-bad'>Incorrecta</span>") + "</td>";
+        tbody.appendChild(tr);
+      }
+    }
+  </script>
+</body>
+</html>
