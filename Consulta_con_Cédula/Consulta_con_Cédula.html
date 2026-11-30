@@ -301,12 +301,12 @@
   <div class="wrap">
     <div class="top-bar">
       <h1>Consulta de Simulacros, Trayectoria y Metas</h1>
-      <p>Escribe tu número de documento para consultar tu avance acumulado y seleccionar el simulacro a analizar.</p>
+      <p>Escribe el Identificador del estudiante para consultar su avance acumulado y seleccionar el simulacro a analizar.</p>
       <form class="search-row" id="formConsulta">
         <input
           type="text"
-          id="inputCedula"
-          placeholder="Número de documento (Identificador del estudiante)"
+          id="inputIdentificador"
+          placeholder="Identificador del estudiante (ej. 1001131999)"
           autocomplete="off"
           required
         />
@@ -406,7 +406,7 @@
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxz055Wp8qqaOD55-BMFl7VmLQqrM-0Qd1jePvLMXqMjvjeDxqrCrKdLp6VJnkFOVNa/exec";
 
     const formConsulta = document.getElementById("formConsulta");
-    const inputCedula = document.getElementById("inputCedula");
+    const inputIdentificador = document.getElementById("inputIdentificador");
     const btnConsultar = document.getElementById("btnConsultar");
     const alertBox = document.getElementById("alertBox");
     const dashboard = document.getElementById("dashboard");
@@ -451,8 +451,8 @@
       });
     }
 
-    async function fetchDatosCedula(cedula) {
-      const url = `${WEB_APP_URL}?cedula=${encodeURIComponent(cedula)}`;
+    async function fetchDatosIdentificador(idValor) {
+      const url = `${WEB_APP_URL}?identificador=${encodeURIComponent(idValor)}`;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("Error de red: " + res.status);
@@ -582,7 +582,7 @@
       datosActualesEstudiante = data;
       dashboard.classList.add("visible");
 
-      document.getElementById("lblEstudiante").textContent = `Documento: ${data.identificador}`;
+      document.getElementById("lblEstudiante").textContent = `Identificador: ${data.identificador}`;
       const grupo = data.grupo || "Grupo";
       const semestre = data.semestre || "Semestre";
       document.getElementById("lblGrupoSemestre").textContent = `${grupo} · ${semestre}`;
@@ -609,8 +609,8 @@
 
     formConsulta.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const cedula = inputCedula.value.trim();
-      if (!cedula) return;
+      const idValor = inputIdentificador.value.trim();
+      if (!idValor) return;
 
       btnConsultar.disabled = true;
       btnConsultar.textContent = "Consultando...";
@@ -618,9 +618,9 @@
       ocultarAlerta();
 
       try {
-        const data = await fetchDatosCedula(cedula);
+        const data = await fetchDatosIdentificador(idValor);
         if (!data || !data.ok) {
-          mostrarAlerta("error", (data && data.error) || "No se encontró información para ese documento.");
+          mostrarAlerta("error", (data && data.error) || "No se encontró información para ese identificador.");
         } else {
           inicializarDashboard(data);
         }
