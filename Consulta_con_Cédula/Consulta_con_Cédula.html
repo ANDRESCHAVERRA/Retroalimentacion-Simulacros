@@ -3,298 +3,447 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recomendación y Metas — Simulacros</title>
+  <title>Trayectoria, Recomendación y Metas</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-soft: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --success-bg: #ecfdf5;
+      --success-bd: #10b981;
+      --success-txt: #065f46;
+      --error-bg: #fef2f2;
+      --error-bd: #ef4444;
+      --error-txt: #991b1b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       min-height: 100vh;
-      padding: 2rem 1rem;
+      padding: 2rem 1rem 3rem;
     }
 
-    .container {
-      max-width: 780px;
+    .wrap {
+      max-width: 900px;
       margin: 0 auto;
     }
 
-    .header {
-      margin-bottom: 1.5rem;
-    }
-
-    .header h1 {
-      font-size: 1.65rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .search-box {
-      display: flex;
-      gap: 0.75rem;
-      background: var(--card);
-      padding: 1rem;
-      border-radius: 12px;
+    .top-bar {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
       margin-bottom: 1.25rem;
     }
 
-    .search-box input {
-      flex: 1;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    .search-box button {
-      padding: 0.75rem 1.35rem;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #0f172a;
+    .top-bar h1 {
+      font-size: 1.5rem;
       font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
     }
 
-    .search-box button:disabled {
+    .top-bar p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-row input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      background: var(--surface);
+    }
+
+    .search-row button {
+      padding: 0.75rem 1.4rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-row button:hover {
+      background: #1e40af;
+    }
+
+    .search-row button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .status-msg {
-      padding: 0.9rem 1rem;
+    .alert {
+      display: none;
+      padding: 0.9rem 1.1rem;
       border-radius: 10px;
       margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid var(--error-bd);
+      color: var(--error-txt);
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success-bd);
+      color: var(--success-txt);
+    }
+
+    .dashboard {
       display: none;
-      font-size: 0.95rem;
     }
 
-    .status-msg.error {
+    .dashboard.visible {
       display: block;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid var(--danger);
-      color: #fecaca;
     }
 
-    .status-msg.completed {
-      display: block;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid var(--success);
-      color: #bbf7d0;
-    }
-
-    .result-card {
-      background: var(--card);
+    .student-header {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.4rem;
-      display: none;
-    }
-
-    .result-card.visible {
-      display: block;
-    }
-
-    .meta-top {
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.2rem;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--card-soft);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-top: 0.35rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 0.85rem;
+      align-items: center;
+      gap: 1rem;
       margin-bottom: 1.25rem;
     }
 
-    .stat {
-      background: var(--card-soft);
-      padding: 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .student-meta .id-title {
+      font-size: 1.2rem;
+      font-weight: 700;
     }
 
-    .stat .label {
+    .student-meta .sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .selector-box {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+    }
+
+    .selector-box label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .selector-box select {
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: var(--primary-soft);
+      color: var(--primary);
       font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .kpi .lbl {
+      font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 0.3rem;
     }
 
-    .stat .value {
-      font-size: 1.3rem;
+    .kpi .val {
+      font-size: 1.25rem;
       font-weight: 700;
+      color: var(--ink);
     }
 
-    .stat .value.meta-highlight {
-      color: var(--accent);
+    .kpi .val.accent {
+      color: var(--primary);
     }
 
-    .footer-info {
+    .kpi .val.teal {
+      color: var(--teal);
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.chart {
+      width: 100%;
+      min-width: 480px;
+      height: 250px;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .foot-note {
       font-size: 0.8rem;
       color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 0.85rem;
+      margin-top: 0.5rem;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Consulta de Meta y Recomendación</h1>
-      <p>Ingresa tu número de documento (Identificador del estudiante) para ver tu trayectoria y meta del siguiente simulacro.</p>
+  <div class="wrap">
+    <div class="top-bar">
+      <h1>Consulta de Simulacros, Trayectoria y Metas</h1>
+      <p>Escribe tu número de documento para consultar tu avance acumulado y seleccionar el simulacro a analizar.</p>
+      <form class="search-row" id="formConsulta">
+        <input
+          type="text"
+          id="inputCedula"
+          placeholder="Número de documento (Identificador del estudiante)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="btnConsultar">Consultar</button>
+      </form>
     </div>
 
-    <form class="search-box" id="formConsulta">
-      <input
-        type="text"
-        id="inputCedula"
-        placeholder="Ej. 1025650492"
-        autocomplete="off"
-        required
-      />
-      <button type="submit" id="btnBuscar">Consultar</button>
-    </form>
+    <div class="alert" id="alertBox"></div>
 
-    <div class="status-msg" id="statusBox"></div>
-
-    <section class="result-card" id="resultCard">
-      <div class="meta-top">
-        <div>
-          <div style="font-size: 0.85rem; color: var(--muted);">Estudiante / Identificador</div>
-          <div id="outId" style="font-size: 1.25rem; font-weight: 700;">—</div>
-          <span class="badge" id="outObjetivo">OBJETIVO: —</span>
+    <div class="dashboard" id="dashboard">
+      <div class="student-header">
+        <div class="student-meta">
+          <div class="id-title" id="lblEstudiante">—</div>
+          <div class="sub" id="lblGrupoSemestre">—</div>
         </div>
-        <div style="text-align: right;">
-          <div style="font-size: 0.85rem; color: var(--muted);">Grupo / Semestre</div>
-          <div id="outGrupoSem" style="font-weight: 600;">—</div>
-          <div id="outSimulacros" style="font-size: 0.85rem; color: var(--muted);">Simulacros: —</div>
+        <div class="selector-box">
+          <label for="selectSimulacro">Simulacro:</label>
+          <select id="selectSimulacro"></select>
         </div>
       </div>
 
-      <h3 style="font-size: 0.95rem; color: var(--muted); margin-bottom: 0.65rem;">Puntaje Actual</h3>
-      <div class="grid">
-        <div class="stat">
-          <div class="label">CL Actual (/40)</div>
-          <div class="value" id="outClActual">—</div>
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Gráfica de Puntaje Acumulado y Meta</h2>
+          <span class="pill" id="lblObjetivoBadge">OBJETIVO: —</span>
         </div>
-        <div class="stat">
-          <div class="label">RL Actual (/40)</div>
-          <div class="value" id="outRlActual">—</div>
+        <div class="chart-wrapper">
+          <svg class="chart" id="chartSvg" viewBox="0 0 760 250"></svg>
         </div>
-        <div class="stat">
-          <div class="label">Total Actual (/80)</div>
-          <div class="value" id="outTotalActual">—</div>
-        </div>
-      </div>
-
-      <h3 style="font-size: 0.95rem; color: var(--accent); margin-bottom: 0.65rem;">Recomendación para el Siguiente Simulacro</h3>
-      <div class="grid">
-        <div class="stat">
-          <div class="label">Meta CL (/40)</div>
-          <div class="value meta-highlight" id="outClMeta">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Meta RL (/40)</div>
-          <div class="value meta-highlight" id="outRlMeta">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Mínimo Recomendado (/80)</div>
-          <div class="value" id="outMinimo">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Meta Total (/80)</div>
-          <div class="value meta-highlight" id="outTotalMeta">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Rango Recomendado</div>
-          <div class="value" id="outRango">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">% Meta sobre 80</div>
-          <div class="value" id="outPorcentaje">—</div>
+        <div class="legend">
+          <span><i class="dot" style="background:#1d4ed8;"></i> Total Actual (/80)</span>
+          <span><i class="dot" style="background:#0d9488;"></i> Meta Siguiente (/80)</span>
+          <span><i class="dot" style="background:#94a3b8;"></i> Simulacros posteriores al corte</span>
         </div>
       </div>
 
-      <div class="footer-info" id="outOrigen">Archivo fuente: —</div>
-    </section>
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Puntaje del Simulacro Seleccionado</h2>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">CL Actual (/40)</div>
+            <div class="val" id="valClActual">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">RL Actual (/40)</div>
+            <div class="val" id="valRlActual">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Total Actual (/80)</div>
+            <div class="val accent" id="valTotalActual">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Simulacros Presentados</div>
+            <div class="val" id="valSimHechos">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <h2>Recomendación y Meta para el Siguiente Simulacro</h2>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">Meta CL (/40)</div>
+            <div class="val teal" id="valClMeta">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Meta RL (/40)</div>
+            <div class="val teal" id="valRlMeta">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Mínimo Recomendado (/80)</div>
+            <div class="val" id="valMinimo">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Meta Total (/80)</div>
+            <div class="val teal" id="valTotalMeta">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Rango Recomendado</div>
+            <div class="val" id="valRango">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">% Meta sobre 80</div>
+            <div class="val accent" id="valPorcentaje">—</div>
+          </div>
+        </div>
+        <div class="foot-note" id="lblArchivoOrigen">Archivo origen: —</div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxz055Wp8qqaOD55-BMFl7VmLQqrM-0Qd1jePvLMXqMjvjeDxqrCrKdLp6VJnkFOVNa/exec";
+    const WEB_APP_URL = "TU_URL_DE_WEB_APP_AQUI";
 
-    const form = document.getElementById("formConsulta");
+    const formConsulta = document.getElementById("formConsulta");
     const inputCedula = document.getElementById("inputCedula");
-    const btnBuscar = document.getElementById("btnBuscar");
-    const statusBox = document.getElementById("statusBox");
-    const resultCard = document.getElementById("resultCard");
+    const btnConsultar = document.getElementById("btnConsultar");
+    const alertBox = document.getElementById("alertBox");
+    const dashboard = document.getElementById("dashboard");
+    const selectSimulacro = document.getElementById("selectSimulacro");
+    const chartSvg = document.getElementById("chartSvg");
 
-    function mostrarEstado(tipo, texto) {
-      statusBox.className = "status-msg " + tipo;
-      statusBox.textContent = texto;
+    let datosActualesEstudiante = null;
+
+    function mostrarAlerta(tipo, mensaje) {
+      alertBox.className = "alert " + tipo;
+      alertBox.textContent = mensaje;
     }
 
-    function ocultarEstado() {
-      statusBox.className = "status-msg";
-      statusBox.textContent = "";
+    function ocultarAlerta() {
+      alertBox.className = "alert";
+      alertBox.textContent = "";
     }
 
     function consultarConJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = "cbMeta_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const cbName = "cbSim_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
         const script = document.createElement("script");
         const sep = url.includes("?") ? "&" : "?";
 
-        const cleanup = () => {
+        const limpiar = () => {
           delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
         };
 
         window[cbName] = (data) => {
-          cleanup();
+          limpiar();
           resolve(data);
         };
 
         script.onerror = () => {
-          cleanup();
-          reject(new Error("No fue posible conectar con el servicio de consulta."));
+          limpiar();
+          reject(new Error("No se pudo conectar con el servidor de consulta."));
         };
 
         script.src = `${url}${sep}callback=${cbName}`;
@@ -302,76 +451,193 @@
       });
     }
 
-    async function obtenerDatosMeta(cedula) {
-      const endpoint = `${WEB_APP_URL}?cedula=${encodeURIComponent(cedula)}`;
+    async function fetchDatosCedula(cedula) {
+      const url = `${WEB_APP_URL}?cedula=${encodeURIComponent(cedula)}`;
       try {
-        const resp = await fetch(endpoint);
-        if (!resp.ok) throw new Error("Respuesta HTTP " + resp.status);
-        return await resp.json();
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Error de red: " + res.status);
+        return await res.json();
       } catch (_) {
-        return await consultarConJsonp(endpoint);
+        return await consultarConJsonp(url);
       }
     }
 
-    function renderizarResultado(data) {
-      ocultarEstado();
-      resultCard.classList.add("visible");
+    function dibujarGrafica(cortes, simSeleccionado) {
+      const W = 760;
+      const H = 250;
+      const padL = 46;
+      const padR = 24;
+      const padT = 22;
+      const padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
 
-      document.getElementById("outId").textContent = data.identificador || "—";
-      document.getElementById("outObjetivo").textContent = "OBJETIVO: " + (data.objetivo || "—");
+      const puntos = cortes.map((c) => ({
+        sim: Number(c.simulacro),
+        actual: Number(c.totalActual80) || 0,
+        meta: Number(c.totalMeta80) || 0
+      }));
 
-      const grupo = data.grupo || "—";
-      const semestre = data.semestre || "—";
-      document.getElementById("outGrupoSem").textContent = `${grupo} · ${semestre}`;
+      const n = puntos.length;
+      if (n === 0) {
+        chartSvg.innerHTML = "";
+        return;
+      }
 
-      const simAct = data.simulacroActual || data.ultimoSimulacro || "—";
-      const simHechos = data.simulacrosHechos || "—";
-      document.getElementById("outSimulacros").textContent = `Simulacro actual: ${simAct} (Hechos: ${simHechos})`;
+      const xPos = (idx) => {
+        if (n === 1) return padL + plotW / 2;
+        return padL + (idx / (n - 1)) * plotW;
+      };
 
-      document.getElementById("outClActual").textContent = data.clActual40 || "—";
-      document.getElementById("outRlActual").textContent = data.rlActual40 || "—";
-      document.getElementById("outTotalActual").textContent = data.totalActual80 || "—";
+      const yPos = (val) => {
+        const clamped = Math.max(0, Math.min(80, val));
+        return padT + plotH - (clamped / 80) * plotH;
+      };
 
-      document.getElementById("outClMeta").textContent = data.clMeta40 || "—";
-      document.getElementById("outRlMeta").textContent = data.rlMeta40 || "—";
-      document.getElementById("outMinimo").textContent = data.minimoRecomendado80 || "—";
-      document.getElementById("outTotalMeta").textContent = data.totalMeta80 || "—";
-      document.getElementById("outRango").textContent = data.rangoRecomendado80 || "—";
-      document.getElementById("outPorcentaje").textContent = data.porcentajeMeta ? `${data.porcentajeMeta}%` : "—";
-      document.getElementById("outOrigen").textContent = `Archivo fuente: ${data.archivoOrigen || "—"}`;
+      let svgParts = [];
 
-      if (data.completado && data.mensaje) {
-        mostrarEstado("completed", data.mensaje);
+      // Líneas horizontales y etiquetas de eje Y (0 a 80)
+      [0, 20, 40, 60, 80].forEach((tick) => {
+        const y = yPos(tick);
+        svgParts.push(
+          `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" />`
+        );
+        svgParts.push(
+          `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${tick}</text>`
+        );
+      });
+
+      // Línea de puntaje actual
+      const lineActualPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.actual)}`).join(" ");
+      svgParts.push(
+        `<polyline fill="none" stroke="#1d4ed8" stroke-width="3" points="${lineActualPts}" />`
+      );
+
+      // Línea punteada de meta proyectada
+      const lineMetaPts = puntos.map((p, idx) => `${xPos(idx)},${yPos(p.meta)}`).join(" ");
+      svgParts.push(
+        `<polyline fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4" points="${lineMetaPts}" />`
+      );
+
+      // Puntos y etiquetas de eje X
+      puntos.forEach((p, idx) => {
+        const cx = xPos(idx);
+        const cyAct = yPos(p.actual);
+        const cyMeta = yPos(p.meta);
+        const esActivo = p.sim === Number(simSeleccionado);
+        const esPosterior = p.sim > Number(simSeleccionado);
+        const colorPunto = esPosterior ? "#94a3b8" : "#1d4ed8";
+
+        svgParts.push(
+          `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="${esActivo ? "700" : "500"}" fill="${esActivo ? "#1d4ed8" : "#475569"}">Sim ${p.sim}</text>`
+        );
+
+        if (esActivo) {
+          svgParts.push(
+            `<circle cx="${cx}" cy="${cyAct}" r="9" fill="rgba(29,78,216,0.16)" />`
+          );
+        }
+
+        svgParts.push(
+          `<circle cx="${cx}" cy="${cyAct}" r="${esActivo ? 5.5 : 4}" fill="${colorPunto}" stroke="#ffffff" stroke-width="1.5" />`
+        );
+        svgParts.push(
+          `<text x="${cx}" y="${cyAct - 9}" text-anchor="middle" font-size="11" font-weight="600" fill="${colorPunto}">${p.actual}</text>`
+        );
+
+        svgParts.push(
+          `<circle cx="${cx}" cy="${cyMeta}" r="3.5" fill="#0d9488" />`
+        );
+      });
+
+      chartSvg.innerHTML = svgParts.join("");
+    }
+
+    function renderizarCorteSeleccionado() {
+      if (!datosActualesEstudiante || !Array.isArray(datosActualesEstudiante.cortes)) return;
+      const cortes = datosActualesEstudiante.cortes;
+      const simElegido = Number(selectSimulacro.value);
+      const corte = cortes.find((c) => Number(c.simulacro) === simElegido) || cortes[cortes.length - 1];
+
+      document.getElementById("lblObjetivoBadge").textContent = "OBJETIVO: " + (corte.objetivo || "—");
+      document.getElementById("valClActual").textContent = corte.clActual40;
+      document.getElementById("valRlActual").textContent = corte.rlActual40;
+      document.getElementById("valTotalActual").textContent = corte.totalActual80;
+      document.getElementById("valSimHechos").textContent = corte.simulacrosHechos || corte.simulacro;
+
+      document.getElementById("valClMeta").textContent = corte.clMeta40;
+      document.getElementById("valRlMeta").textContent = corte.rlMeta40;
+      document.getElementById("valMinimo").textContent = corte.minimoRecomendado80;
+      document.getElementById("valTotalMeta").textContent = corte.totalMeta80;
+      document.getElementById("valRango").textContent = corte.rangoRecomendado80 || "—";
+      document.getElementById("valPorcentaje").textContent = corte.porcentajeMeta ? `${corte.porcentajeMeta}%` : "—";
+      document.getElementById("lblArchivoOrigen").textContent = `Archivo origen: ${datosActualesEstudiante.archivoOrigen || "—"}`;
+
+      dibujarGrafica(cortes, corte.simulacro);
+
+      if (corte.completado && corte.mensaje) {
+        mostrarAlerta("success", corte.mensaje);
+      } else {
+        ocultarAlerta();
       }
     }
 
-    form.addEventListener("submit", async (e) => {
+    function inicializarDashboard(data) {
+      datosActualesEstudiante = data;
+      dashboard.classList.add("visible");
+
+      document.getElementById("lblEstudiante").textContent = `Documento: ${data.identificador}`;
+      const grupo = data.grupo || "Grupo";
+      const semestre = data.semestre || "Semestre";
+      document.getElementById("lblGrupoSemestre").textContent = `${grupo} · ${semestre}`;
+
+      selectSimulacro.innerHTML = "";
+      (data.cortes || []).forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.simulacro;
+        opt.textContent = `Simulacro ${c.simulacro} (Total: ${c.totalActual80}/80)`;
+        selectSimulacro.appendChild(opt);
+      });
+
+      const ultimoSim = (data.cortes && data.cortes.length > 0)
+        ? data.cortes[data.cortes.length - 1].simulacro
+        : "";
+      if (ultimoSim !== "") {
+        selectSimulacro.value = String(ultimoSim);
+      }
+
+      renderizarCorteSeleccionado();
+    }
+
+    selectSimulacro.addEventListener("change", renderizarCorteSeleccionado);
+
+    formConsulta.addEventListener("submit", async (e) => {
       e.preventDefault();
       const cedula = inputCedula.value.trim();
       if (!cedula) return;
 
       if (!WEB_APP_URL || WEB_APP_URL.includes("TU_URL_DE_WEB_APP_AQUI")) {
-        mostrarEstado("error", "Configura primero la constante WEB_APP_URL con tu despliegue de Google Apps Script.");
+        mostrarAlerta("error", "Configura primero WEB_APP_URL con la URL de tu aplicación web en Apps Script.");
         return;
       }
 
-      btnBuscar.disabled = true;
-      btnBuscar.textContent = "Buscando...";
-      resultCard.classList.remove("visible");
-      ocultarEstado();
+      btnConsultar.disabled = true;
+      btnConsultar.textContent = "Consultando...";
+      dashboard.classList.remove("visible");
+      ocultarAlerta();
 
       try {
-        const data = await obtenerDatosMeta(cedula);
+        const data = await fetchDatosCedula(cedula);
         if (!data || !data.ok) {
-          mostrarEstado("error", (data && data.error) || "No se encontraron datos para ese documento.");
+          mostrarAlerta("error", (data && data.error) || "No se encontró información para ese documento.");
         } else {
-          renderizarResultado(data);
+          inicializarDashboard(data);
         }
       } catch (err) {
-        mostrarEstado("error", err.message || "Error al consultar los datos.");
+        mostrarAlerta("error", err.message || "Ocurrió un error al consultar.");
       } finally {
-        btnBuscar.disabled = false;
-        btnBuscar.textContent = "Consultar";
+        btnConsultar.disabled = false;
+        btnConsultar.textContent = "Consultar";
       }
     });
   </script>
