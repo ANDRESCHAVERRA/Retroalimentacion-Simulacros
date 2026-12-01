@@ -376,7 +376,7 @@
         </div>
 
         <div class="bloque-acumulado" id="bloquePuntajesAnteriores">
-          <h4>Puntajes de Simulacros Anteriores (/80)</h4>
+          <h4>Puntajes de Simulacros Anteriores (desde Simulacro 2)</h4>
           <div class="chips-puntaje" id="listaPuntajesAnteriores"></div>
         </div>
 
@@ -432,11 +432,12 @@
       if (Array.isArray(data.cortes) && data.cortes.length > 0) {
         return data.cortes;
       }
+      const simNum = Number(data.simulacro || 1);
       return [{
-        simulacro: Number(data.simulacro || 1),
-        nombreSimulacro: data.nombreSimulacro || ("Simulacro " + Number(data.simulacro || 1)),
-        simulacroSiguiente: Number(data.simulacro || 1) + 1,
-        objetivo: data.objetivo || "",
+        simulacro: simNum,
+        nombreSimulacro: "Simulacro " + simNum,
+        simulacroSiguiente: simNum + 1,
+        objetivo: data.objetivo || ("SIMULACRO_" + (simNum + 1)),
         clActual: parseFloat(data.clActual) || 0,
         rlActual: parseFloat(data.rlActual) || 0,
         totalActual: parseFloat(data.totalActual) || 0,
@@ -479,9 +480,12 @@
       const lista = document.getElementById("listaPuntajesAnteriores");
 
       const serie = obtenerSerieCorte(corte);
-      const anteriores = simNum > 1 ? serie.filter((item) => item.simulacro < simNum) : [];
+      // Excluye el Simulacro 1 y solo toma los simulacros anteriores al seleccionado
+      const anteriores = simNum > 2
+        ? serie.filter((item) => item.simulacro > 1 && item.simulacro < simNum)
+        : [];
 
-      if (simNum > 1 && anteriores.length > 0) {
+      if (anteriores.length > 0) {
         lista.innerHTML = anteriores.map((item) =>
           `<div class="chip-puntaje"><strong>${item.etiqueta}:</strong> ${item.puntaje80}/80</div>`
         ).join("");
@@ -629,7 +633,7 @@
         cortes.forEach((c) => {
           const opt = document.createElement("option");
           opt.value = String(c.simulacro);
-          opt.textContent = c.nombreSimulacro || `Simulacro ${c.simulacro}`;
+          opt.textContent = "Simulacro " + c.simulacro;
           selectorSimulacro.appendChild(opt);
         });
 
