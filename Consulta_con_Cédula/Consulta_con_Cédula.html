@@ -324,7 +324,7 @@
   <div class="contenedor">
     <div class="panel">
       <h1>Consulta de Simulacro</h1>
-      <p class="subtitulo">Ingresa el Identificador del estudiante para ver Puntaje vs. Simulacro, seleccionar el simulacro y revisar la meta recomendada.</p>
+      <p class="subtitulo">Ingresa el Identificador del estudiante para ver Puntaje vs. Simulacro, seleccionar el simulacro y revisar la meta del siguiente.</p>
       <form id="formConsulta">
         <input type="text" id="campoId" placeholder="Identificador del estudiante (cédula)" required />
         <button type="submit" id="btnBuscar">Consultar</button>
@@ -362,17 +362,17 @@
       <div class="panel">
         <div class="titulo-seccion">
           <h3>Detalle del Simulacro Seleccionado</h3>
-          <span class="badge-naranja" id="badgeObjetivo">Objetivo: —</span>
+          <span class="badge-naranja" id="badgeObjetivo">Meta siguiente: —</span>
         </div>
         <div class="grid">
           <div class="tarjeta"><div class="etiqueta">Simulacro</div><div class="valor" id="rSim"></div></div>
           <div class="tarjeta"><div class="etiqueta">CL Actual (/40)</div><div class="valor" id="rCl"></div></div>
           <div class="tarjeta"><div class="etiqueta">RL Actual (/40)</div><div class="valor" id="rRl"></div></div>
           <div class="tarjeta destacada"><div class="etiqueta">Total Actual (/80)</div><div class="valor naranja" id="rTotal"></div></div>
-          <div class="tarjeta recomendada"><div class="etiqueta">Meta CL (/40)</div><div class="valor indigo" id="rClMeta"></div></div>
-          <div class="tarjeta recomendada"><div class="etiqueta">Meta RL (/40)</div><div class="valor indigo" id="rRlMeta"></div></div>
-          <div class="tarjeta recomendada"><div class="etiqueta">Recomendado Siguiente (/80)</div><div class="valor indigo" id="rTotalMeta"></div></div>
-          <div class="tarjeta"><div class="etiqueta">Rango Recomendado</div><div class="valor" id="rRango"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta" id="etqMetaCl">Meta CL Siguiente (/40)</div><div class="valor indigo" id="rClMeta"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta" id="etqMetaRl">Meta RL Siguiente (/40)</div><div class="valor indigo" id="rRlMeta"></div></div>
+          <div class="tarjeta recomendada"><div class="etiqueta" id="etqTotalMeta">Meta Siguiente (/80)</div><div class="valor indigo" id="rTotalMeta"></div></div>
+          <div class="tarjeta"><div class="etiqueta" id="etqRango">Rango Siguiente</div><div class="valor" id="rRango"></div></div>
         </div>
 
         <div class="bloque-acumulado" id="bloquePuntajesSim">
@@ -439,6 +439,7 @@
       }
       return [{
         simulacro: Number(data.simulacro || 1),
+        nombreSimulacro: data.nombreSimulacro || ("Simulacro " + Number(data.simulacro || 1)),
         objetivo: data.objetivo || "",
         clActual: parseFloat(data.clActual) || 0,
         rlActual: parseFloat(data.rlActual) || 0,
@@ -454,20 +455,25 @@
     }
 
     function obtenerSerieGrafica(cortes, corteActivo) {
-      const ordenados = [...cortes].sort((a, b) => Number(a.simulacro) - Number(b.simulacro));
-      const simNum = Number(corteActivo.simulacro || 1);
+      const simSeleccionado = Number(corteActivo.simulacro || 1);
       const listaCols = Array.isArray(corteActivo.puntajesSimulacros80) ? corteActivo.puntajesSimulacros80 : [];
 
-      if (simNum > 1 && listaCols.length > 0) {
-        return listaCols.map((item, idx) => ({
+      const filtradosCols = listaCols
+        .map((item, idx) => ({
           simulacro: Number(item.orden) || (idx + 1),
           etiqueta: item.etiqueta || ("Simulacro " + (idx + 1)),
           puntaje80: Number(item.puntaje80) || 0
-        }));
+        }))
+        .filter((item) => item.simulacro <= simSeleccionado)
+        .sort((a, b) => a.simulacro - b.simulacro);
+
+      if (filtradosCols.length > 0) {
+        return filtradosCols;
       }
 
-      return ordenados
-        .filter((c) => Number(c.simulacro) <= simNum)
+      return [...cortes]
+        .filter((c) => Number(c.simulacro) <= simSeleccionado)
+        .sort((a, b) => Number(a.simulacro) - Number(b.simulacro))
         .map((c) => ({
           simulacro: Number(c.simulacro),
           etiqueta: "Simulacro " + Number(c.simulacro),
@@ -511,18 +517,26 @@
       if (!datosEstudiante) return;
       const cortes = obtenerCortesNormalizados(datosEstudiante);
       const corte = cortes.find((c) => Number(c.simulacro) === Number(numSim)) || cortes[cortes.length - 1];
+      const simNum = Number(corte.simulacro || 1);
+      const simSiguiente = simNum + 1;
+      const objetivoTxt = corte.objetivo || ("SIMULACRO_" + simSiguiente);
 
-      selectorSimulacro.value = String(corte.simulacro);
-      document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + corte.simulacro;
-      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + (corte.objetivo || "—");
+      selectorSimulacro.value = String(simNum);
+      document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
+      document.getElementById("badgeObjetivo").textContent = "Meta siguiente: " + objetivoTxt;
 
       document.getElementById("infoExtra").textContent = [
         datosEstudiante.grupo,
         datosEstudiante.semestre,
-        corte.objetivo ? "Objetivo: " + corte.objetivo : ""
+        "Objetivo siguiente: " + objetivoTxt
       ].filter(Boolean).join(" · ");
 
-      document.getElementById("rSim").textContent = corte.simulacro || "—";
+      document.getElementById("etqMetaCl").textContent = `Meta CL Sim ${simSiguiente} (/40)`;
+      document.getElementById("etqMetaRl").textContent = `Meta RL Sim ${simSiguiente} (/40)`;
+      document.getElementById("etqTotalMeta").textContent = `Meta Sim ${simSiguiente} (/80)`;
+      document.getElementById("etqRango").textContent = `Rango Sim ${simSiguiente}`;
+
+      document.getElementById("rSim").textContent = simNum;
       document.getElementById("rCl").textContent = corte.clActual;
       document.getElementById("rRl").textContent = corte.rlActual;
       document.getElementById("rTotal").textContent = corte.totalActual;
@@ -549,7 +563,7 @@
       const puntos = obtenerSerieGrafica(cortes, corteActivo);
       const simSeleccionado = Number(corteActivo.simulacro);
       const n = puntos.length;
-      const xPos = (idx) => (n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW);
+      const xPos = (idx) => (n === 1 ? padL + plotW / 2 : padL + (idx / Math.max(n - 1, 1)) * plotW);
       const yPos = (val) => {
         const v = Math.max(0, Math.min(80, Number(val) || 0));
         return padT + plotH - (v / 80) * plotH;
@@ -635,7 +649,7 @@
         cortes.forEach((c) => {
           const opt = document.createElement("option");
           opt.value = String(c.simulacro);
-          opt.textContent = `Simulacro ${c.simulacro} (${c.totalActual}/80)`;
+          opt.textContent = c.nombreSimulacro || `Simulacro ${c.simulacro}`;
           selectorSimulacro.appendChild(opt);
         });
 
