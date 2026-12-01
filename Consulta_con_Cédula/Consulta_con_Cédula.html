@@ -277,6 +277,42 @@
       color: var(--indigo);
     }
 
+    .bloque-acumulado {
+      display: none;
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bloque-acumulado.visible {
+      display: block;
+    }
+
+    .bloque-acumulado h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--orange-dark);
+      margin-bottom: 0.65rem;
+    }
+
+    .chips-puntaje {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .chip-puntaje {
+      background: var(--surface-soft);
+      border: 1px solid var(--orange-border);
+      border-radius: 9px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .chip-puntaje strong {
+      color: var(--orange-dark);
+    }
+
     .pie-archivo {
       margin-top: 0.85rem;
       font-size: 0.82rem;
@@ -338,6 +374,17 @@
           <div class="tarjeta recomendada"><div class="etiqueta">Recomendado Siguiente (/80)</div><div class="valor indigo" id="rTotalMeta"></div></div>
           <div class="tarjeta"><div class="etiqueta">Rango Recomendado</div><div class="valor" id="rRango"></div></div>
         </div>
+
+        <div class="bloque-acumulado" id="bloquePuntajesSim">
+          <h4>Puntajes Totales Acumulados (/80)</h4>
+          <div class="chips-puntaje" id="listaPuntajesSim"></div>
+        </div>
+
+        <div class="bloque-acumulado" id="bloqueSemestresAnt">
+          <h4>Puntajes de Semestres Anteriores</h4>
+          <div class="chips-puntaje" id="listaSemestresAnt"></div>
+        </div>
+
         <div class="pie-archivo" id="archivoOrigen"></div>
       </div>
     </div>
@@ -400,8 +447,64 @@
         rlMeta: parseFloat(data.rlMeta) || 0,
         totalMeta: parseFloat(data.totalMeta) || 0,
         rangoRecomendado: data.rangoRecomendado || "",
+        puntajesSimulacros80: data.puntajesSimulacros80 || [],
+        puntajesSemestresAnteriores: data.puntajesSemestresAnteriores || [],
         archivo: data.archivo || ""
       }];
+    }
+
+    function obtenerSerieGrafica(cortes, corteActivo) {
+      const ordenados = [...cortes].sort((a, b) => Number(a.simulacro) - Number(b.simulacro));
+      const simNum = Number(corteActivo.simulacro || 1);
+      const listaCols = Array.isArray(corteActivo.puntajesSimulacros80) ? corteActivo.puntajesSimulacros80 : [];
+
+      if (simNum > 1 && listaCols.length > 0) {
+        return listaCols.map((item, idx) => ({
+          simulacro: Number(item.orden) || (idx + 1),
+          etiqueta: item.etiqueta || ("Simulacro " + (idx + 1)),
+          puntaje80: Number(item.puntaje80) || 0
+        }));
+      }
+
+      return ordenados
+        .filter((c) => Number(c.simulacro) <= simNum)
+        .map((c) => ({
+          simulacro: Number(c.simulacro),
+          etiqueta: "Simulacro " + Number(c.simulacro),
+          puntaje80: Number(c.totalActual) || 0
+        }));
+    }
+
+    function renderizarBloquesAcumulados(corte) {
+      const simNum = Number(corte.simulacro || 1);
+      const bloqueSim = document.getElementById("bloquePuntajesSim");
+      const listaSim = document.getElementById("listaPuntajesSim");
+      const bloqueAnt = document.getElementById("bloqueSemestresAnt");
+      const listaAnt = document.getElementById("listaSemestresAnt");
+
+      const serie = obtenerSerieGrafica(obtenerCortesNormalizados(datosEstudiante), corte);
+      if (simNum > 1 && serie.length > 0) {
+        listaSim.innerHTML = serie.map((item) =>
+          `<div class="chip-puntaje"><strong>${item.etiqueta}:</strong> ${item.puntaje80}/80</div>`
+        ).join("");
+        bloqueSim.classList.add("visible");
+      } else {
+        listaSim.innerHTML = "";
+        bloqueSim.classList.remove("visible");
+      }
+
+      const semAnt = Array.isArray(corte.puntajesSemestresAnteriores) ? corte.puntajesSemestresAnteriores : [];
+      if (simNum > 1 && semAnt.length > 0) {
+        listaAnt.innerHTML = semAnt.map((item) => {
+          const semTxt = item.semestre ? `${item.semestre} · ` : "";
+          const simTxt = item.nombre_simulacro || (`Simulacro ${item.simulacro || ""}`);
+          return `<div class="chip-puntaje"><strong>${semTxt}${simTxt}:</strong> ${item.total_80}/80</div>`;
+        }).join("");
+        bloqueAnt.classList.add("visible");
+      } else {
+        listaAnt.innerHTML = "";
+        bloqueAnt.classList.remove("visible");
+      }
     }
 
     function seleccionarSimulacro(numSim) {
@@ -429,10 +532,11 @@
       document.getElementById("rRango").textContent = corte.rangoRecomendado || "—";
       document.getElementById("archivoOrigen").textContent = corte.archivo ? "Archivo: " + corte.archivo : "";
 
-      dibujarGrafica(cortes, corte.simulacro);
+      renderizarBloquesAcumulados(corte);
+      dibujarGrafica(cortes, corte);
     }
 
-    function dibujarGrafica(cortes, simActivo) {
+    function dibujarGrafica(cortes, corteActivo) {
       const W = 800;
       const H = 250;
       const padL = 50;
@@ -442,8 +546,9 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const ordenados = [...cortes].sort((a, b) => Number(a.simulacro) - Number(b.simulacro));
-      const n = ordenados.length;
+      const puntos = obtenerSerieGrafica(cortes, corteActivo);
+      const simSeleccionado = Number(corteActivo.simulacro);
+      const n = puntos.length;
       const xPos = (idx) => (n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW);
       const yPos = (val) => {
         const v = Math.max(0, Math.min(80, Number(val) || 0));
@@ -459,16 +564,16 @@
       });
 
       if (n > 1) {
-        const ptsActual = ordenados.map((c, i) => `${xPos(i)},${yPos(c.totalActual)}`).join(" ");
+        const ptsActual = puntos.map((c, i) => `${xPos(i)},${yPos(c.puntaje80)}`).join(" ");
         parts.push(`<polyline fill="none" stroke="#ea580c" stroke-width="3" points="${ptsActual}" />`);
       }
 
-      ordenados.forEach((c, i) => {
+      puntos.forEach((c, i) => {
         const simNum = Number(c.simulacro);
-        const valAct = Number(c.totalActual) || 0;
+        const valAct = Number(c.puntaje80) || 0;
         const cx = xPos(i);
         const cy = yPos(valAct);
-        const esActivo = simNum === Number(simActivo);
+        const esActivo = simNum === simSeleccionado || (i === n - 1 && simSeleccionado === 1);
 
         parts.push(`<g class="nodo-interactivo" data-sim="${simNum}">`);
         parts.push(`<rect x="${cx - 32}" y="${padT - 8}" width="64" height="${plotH + 34}" fill="transparent" />`);
