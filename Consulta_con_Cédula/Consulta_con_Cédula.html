@@ -362,7 +362,7 @@
       <div class="panel">
         <div class="titulo-seccion">
           <h3>Detalle del Simulacro Seleccionado</h3>
-          <span class="badge-naranja" id="badgeObjetivo">Meta siguiente: —</span>
+          <span class="badge-naranja" id="badgeObjetivo">Objetivo: —</span>
         </div>
         <div class="grid">
           <div class="tarjeta"><div class="etiqueta">Simulacro</div><div class="valor" id="rSim"></div></div>
@@ -453,14 +453,24 @@
       const simSeleccionado = Number(corte.simulacro || 1);
       const listaCols = Array.isArray(corte.puntajesSimulacros80) ? corte.puntajesSimulacros80 : [];
 
-      return listaCols
+      const filtrados = listaCols
         .map((item, idx) => ({
           simulacro: Number(item.simulacro) || (idx + 1),
           etiqueta: item.etiqueta || ("Simulacro " + (idx + 1)),
-          puntaje80: Number(item.puntaje80) || 0
+          puntaje80: Number(item.puntaje80)
         }))
-        .filter((item) => item.simulacro <= simSeleccionado)
+        .filter((item) => item.simulacro <= simSeleccionado && !isNaN(item.puntaje80))
         .sort((a, b) => a.simulacro - b.simulacro);
+
+      if (filtrados.length > 0) {
+        return filtrados;
+      }
+
+      return [{
+        simulacro: simSeleccionado,
+        etiqueta: corte.nombreSimulacro || ("Simulacro " + simSeleccionado),
+        puntaje80: Number(corte.totalActual) || 0
+      }];
     }
 
     function renderizarPuntajesAnteriores(corte) {
