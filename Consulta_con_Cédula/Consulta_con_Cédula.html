@@ -428,16 +428,16 @@
       });
     }
 
-    function obtenerCortesNormalizados(data) {
+    function obtenerCortes(data) {
       if (Array.isArray(data.cortes) && data.cortes.length > 0) {
-        return data.cortes;
+        return [...data.cortes].sort((a, b) => Number(a.simulacro) - Number(b.simulacro));
       }
       const simNum = Number(data.simulacro || 1);
       return [{
         simulacro: simNum,
         nombreSimulacro: "Simulacro " + simNum,
         simulacroSiguiente: simNum + 1,
-        objetivo: data.objetivo || ("SIMULACRO_" + (simNum + 1)),
+        objetivo: "SIMULACRO_" + (simNum + 1),
         clActual: parseFloat(data.clActual) || 0,
         rlActual: parseFloat(data.rlActual) || 0,
         totalActual: parseFloat(data.totalActual) || 0,
@@ -445,49 +445,31 @@
         rlMeta: parseFloat(data.rlMeta) || 0,
         totalMeta: parseFloat(data.totalMeta) || 0,
         rangoRecomendado: data.rangoRecomendado || "",
-        puntajesSimulacros80: data.puntajesSimulacros80 || [],
         archivo: data.archivo || ""
       }];
     }
 
-    function obtenerSerieCorte(corte) {
-      const simSeleccionado = Number(corte.simulacro || 1);
-      const listaCols = Array.isArray(corte.puntajesSimulacros80) ? corte.puntajesSimulacros80 : [];
-
-      const filtrados = listaCols
-        .map((item, idx) => ({
-          simulacro: Number(item.simulacro) || (idx + 1),
-          etiqueta: item.etiqueta || ("Simulacro " + (idx + 1)),
-          puntaje80: Number(item.puntaje80)
-        }))
-        .filter((item) => item.simulacro <= simSeleccionado && !isNaN(item.puntaje80))
-        .sort((a, b) => a.simulacro - b.simulacro);
-
-      if (filtrados.length > 0) {
-        return filtrados;
-      }
-
-      return [{
-        simulacro: simSeleccionado,
-        etiqueta: corte.nombreSimulacro || ("Simulacro " + simSeleccionado),
-        puntaje80: Number(corte.totalActual) || 0
-      }];
+    function obtenerPuntosHastaCorte(cortes, simSeleccionado) {
+      return cortes
+        .filter((c) => Number(c.simulacro) <= Number(simSeleccionado))
+        .map((c) => ({
+          simulacro: Number(c.simulacro),
+          etiqueta: "Simulacro " + Number(c.simulacro),
+          totalActual: Number(c.totalActual) || 0
+        }));
     }
 
-    function renderizarPuntajesAnteriores(corte) {
-      const simNum = Number(corte.simulacro || 1);
+    function renderizarPuntajesAnteriores(cortes, simNum) {
       const bloque = document.getElementById("bloquePuntajesAnteriores");
       const lista = document.getElementById("listaPuntajesAnteriores");
 
-      const serie = obtenerSerieCorte(corte);
-      // Excluye el Simulacro 1 y solo toma los simulacros anteriores al seleccionado
       const anteriores = simNum > 2
-        ? serie.filter((item) => item.simulacro > 1 && item.simulacro < simNum)
+        ? obtenerPuntosHastaCorte(cortes, simNum).filter((p) => p.simulacro > 1 && p.simulacro < simNum)
         : [];
 
       if (anteriores.length > 0) {
-        lista.innerHTML = anteriores.map((item) =>
-          `<div class="chip-puntaje"><strong>${item.etiqueta}:</strong> ${item.puntaje80}/80</div>`
+        lista.innerHTML = anteriores.map((p) =>
+          `<div class="chip-puntaje"><strong>${p.etiqueta}:</strong> ${p.totalActual}/80</div>`
         ).join("");
         bloque.classList.add("visible");
       } else {
@@ -498,12 +480,12 @@
 
     function seleccionarSimulacro(numSim) {
       if (!datosEstudiante) return;
-      const cortes = obtenerCortesNormalizados(datosEstudiante);
+      const cortes = obtenerCortes(datosEstudiante);
       const corte = cortes.find((c) => Number(c.simulacro) === Number(numSim)) || cortes[cortes.length - 1];
 
       const simNum = Number(corte.simulacro || 1);
-      const simSiguiente = Number(corte.simulacroSiguiente) || (simNum + 1);
-      const objetivoTxt = corte.objetivo || ("SIMULACRO_" + simSiguiente);
+      const simSiguiente = simNum + 1;
+      const objetivoTxt = "SIMULACRO_" + simSiguiente;
 
       selectorSimulacro.value = String(simNum);
       document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
@@ -530,11 +512,11 @@
       document.getElementById("rRango").textContent = corte.rangoRecomendado || "—";
       document.getElementById("archivoOrigen").textContent = corte.archivo ? "Archivo: " + corte.archivo : "";
 
-      renderizarPuntajesAnteriores(corte);
-      dibujarGrafica(corte);
+      renderizarPuntajesAnteriores(cortes, simNum);
+      dibujarGrafica(cortes, simNum);
     }
 
-    function dibujarGrafica(corte) {
+    function dibujarGrafica(cortes, simSeleccionado) {
       const W = 800;
       const H = 250;
       const padL = 50;
@@ -544,8 +526,7 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const puntos = obtenerSerieCorte(corte);
-      const simSeleccionado = Number(corte.simulacro || 1);
+      const puntos = obtenerPuntosHastaCorte(cortes, simSeleccionado);
       const n = puntos.length;
       const xPos = (idx) => (n === 1 ? padL + plotW / 2 : padL + (idx / Math.max(n - 1, 1)) * plotW);
       const yPos = (val) => {
@@ -562,16 +543,16 @@
       });
 
       if (n > 1) {
-        const ptsActual = puntos.map((c, i) => `${xPos(i)},${yPos(c.puntaje80)}`).join(" ");
+        const ptsActual = puntos.map((p, i) => `${xPos(i)},${yPos(p.totalActual)}`).join(" ");
         parts.push(`<polyline fill="none" stroke="#ea580c" stroke-width="3" points="${ptsActual}" />`);
       }
 
-      puntos.forEach((c, i) => {
-        const simNum = Number(c.simulacro);
-        const valAct = Number(c.puntaje80) || 0;
+      puntos.forEach((p, i) => {
+        const simNum = Number(p.simulacro);
+        const valAct = Number(p.totalActual) || 0;
         const cx = xPos(i);
         const cy = yPos(valAct);
-        const esActivo = simNum === simSeleccionado;
+        const esActivo = simNum === Number(simSeleccionado);
 
         parts.push(`<g class="nodo-interactivo" data-sim="${simNum}">`);
         parts.push(`<rect x="${cx - 32}" y="${padT - 8}" width="64" height="${plotH + 34}" fill="transparent" />`);
@@ -627,7 +608,7 @@
         }
 
         datosEstudiante = data;
-        const cortes = obtenerCortesNormalizados(data);
+        const cortes = obtenerCortes(data);
 
         selectorSimulacro.innerHTML = "";
         cortes.forEach((c) => {
