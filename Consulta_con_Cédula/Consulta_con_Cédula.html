@@ -466,7 +466,7 @@
         </div>
 
         <div class="bloque-acumulado" id="bloquePuntajesAnteriores">
-          <h4>Puntajes de Simulacros Anteriores (desde Simulacro 2)</h4>
+          <h4>Puntajes de Simulacros Anteriores (desde Simulacro 1)</h4>
           <div class="chips-puntaje" id="listaPuntajesAnteriores"></div>
         </div>
 
@@ -512,9 +512,13 @@
     let datosEstudiante = null;
     let retroActualCorte = [];
 
-    function quitarGuionBajo(txt) {
-      if (!txt) return "";
-      return String(txt).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    function formatearObjetivo(txt, simSiguiente) {
+      const base = txt ? String(txt).replace(/_/g, " ").replace(/\s+/g, " ").trim() : "";
+      const candidato = base || (simSiguiente ? `Simulacro ${simSiguiente}` : "");
+      if (!candidato) return "";
+      return candidato
+        .toLowerCase()
+        .replace(/\b([a-záéíóúñ])/g, (m) => m.toUpperCase());
     }
 
     function escaparHtml(txt) {
@@ -591,8 +595,8 @@
       const bloque = document.getElementById("bloquePuntajesAnteriores");
       const lista = document.getElementById("listaPuntajesAnteriores");
 
-      const anteriores = simNum > 2
-        ? obtenerPuntosHastaCorte(cortes, simNum).filter((p) => p.simulacro > 1 && p.simulacro < simNum)
+      const anteriores = simNum > 1
+        ? obtenerPuntosHastaCorte(cortes, simNum).filter((p) => p.simulacro >= 1 && p.simulacro < simNum)
         : [];
 
       if (anteriores.length > 0) {
@@ -701,17 +705,17 @@
 
       const simNum = Number(corte.simulacro || 1);
       const simSiguiente = simNum + 1;
-      const objetivoLimpio = quitarGuionBajo(corte.objetivo || ("SIMULACRO " + simSiguiente));
+      const objetivoTexto = formatearObjetivo(corte.objetivo, simSiguiente);
 
       selectorSimulacro.value = String(simNum);
       document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
-      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoLimpio;
+      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoTexto;
       document.getElementById("badgeRetroSim").textContent = "Simulacro " + simNum;
 
       document.getElementById("infoExtra").textContent = [
         datosEstudiante.grupo,
         datosEstudiante.semestre,
-        "Objetivo: " + objetivoLimpio
+        "Objetivo: " + objetivoTexto
       ].filter(Boolean).join(" · ");
 
       document.getElementById("etqMetaCl").textContent = `Meta CL Sim ${simSiguiente} (/40)`;
