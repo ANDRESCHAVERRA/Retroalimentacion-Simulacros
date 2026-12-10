@@ -1,2 +1,0 @@
-
-# **Notebooks de Python implementados**
