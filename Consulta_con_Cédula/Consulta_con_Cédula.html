@@ -15,6 +15,8 @@
       --orange-bright: #f97316;
       --orange-dark: #c2410c;
       --orange-border: #fdba74;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
       --indigo: #4f46e5;
       --indigo-soft: #eef2ff;
       --border: #fed7aa;
@@ -36,7 +38,7 @@
     }
 
     .contenedor {
-      max-width: 880px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -322,13 +324,96 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
+
+    .controles-retro {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .controles-retro select {
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--orange-border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .resumen-retro {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .tabla-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table.tabla-retro {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 780px;
+    }
+
+    table.tabla-retro th {
+      background: var(--surface-soft);
+      color: var(--orange-dark);
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.tabla-retro td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #f5f5f4;
+      vertical-align: top;
+      line-height: 1.35;
+    }
+
+    table.tabla-retro tr.fila-acierto {
+      background: #f0fdf4;
+    }
+
+    table.tabla-retro tr.fila-fallo {
+      background: #fff1f2;
+    }
+
+    .pill-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .pill-err {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #9f1239;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
   </style>
 </head>
 <body>
   <div class="contenedor">
     <div class="panel">
       <h1>Consulta de Simulacro</h1>
-      <p class="subtitulo">Ingresa el Identificador del estudiante para ver Puntaje vs. Simulacro, seleccionar el simulacro y revisar la meta del siguiente.</p>
+      <p class="subtitulo">Ingresa el Identificador del estudiante para ver Puntaje vs. Simulacro, seleccionar el simulacro, revisar la meta del siguiente y consultar la retroalimentación.</p>
       <form id="formConsulta">
         <input type="text" id="campoId" placeholder="Identificador del estudiante (cédula)" required />
         <button type="submit" id="btnBuscar">Consultar</button>
@@ -359,6 +444,7 @@
         </div>
         <div class="leyenda">
           <span><i class="punto" style="background:#ea580c;"></i> Puntaje Obtenido (/80)</span>
+          <span><i class="punto" style="background:#2563eb;"></i> Simulacro Seleccionado</span>
           <span>Haz clic en cualquier simulacro de la gráfica para seleccionarlo</span>
         </div>
       </div>
@@ -386,6 +472,27 @@
 
         <div class="pie-archivo" id="archivoOrigen"></div>
       </div>
+
+      <div class="panel">
+        <div class="titulo-seccion">
+          <h3>Matriz de Retroalimentación por Simulacro</h3>
+          <span class="badge-naranja" id="badgeRetroSim">Simulacro —</span>
+        </div>
+
+        <div class="controles-retro">
+          <select id="filtroArea">
+            <option value="ALL">Todas las áreas</option>
+          </select>
+          <select id="filtroEstado">
+            <option value="ALL">Todos los resultados</option>
+            <option value="ACIERTO">Solo aciertos</option>
+            <option value="FALLO">Solo fallos</option>
+          </select>
+          <span class="resumen-retro" id="resumenRetro"></span>
+        </div>
+
+        <div id="contenedorRetroalimentacion"></div>
+      </div>
     </div>
   </div>
 
@@ -399,8 +506,24 @@
     const cajaResultado = document.getElementById("cajaResultado");
     const selectorSimulacro = document.getElementById("selectorSimulacro");
     const graficaSvg = document.getElementById("graficaSvg");
+    const filtroArea = document.getElementById("filtroArea");
+    const filtroEstado = document.getElementById("filtroEstado");
 
     let datosEstudiante = null;
+    let retroActualCorte = [];
+
+    function quitarGuionBajo(txt) {
+      if (!txt) return "";
+      return String(txt).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function escaparHtml(txt) {
+      return String(txt || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function mostrarError(msg) {
       cajaResultado.classList.remove("visible");
@@ -441,7 +564,7 @@
         simulacro: simNum,
         nombreSimulacro: "Simulacro " + simNum,
         simulacroSiguiente: simNum + 1,
-        objetivo: "SIMULACRO_" + (simNum + 1),
+        objetivo: "SIMULACRO " + (simNum + 1),
         clActual: parseFloat(data.clActual) || 0,
         rlActual: parseFloat(data.rlActual) || 0,
         totalActual: parseFloat(data.totalActual) || 0,
@@ -449,6 +572,7 @@
         rlMeta: parseFloat(data.rlMeta) || 0,
         totalMeta: parseFloat(data.totalMeta) || 0,
         rangoRecomendado: data.rangoRecomendado || "",
+        retroalimentacion: Array.isArray(data.retroalimentacion) ? data.retroalimentacion : [],
         archivo: data.archivo || ""
       }];
     }
@@ -482,6 +606,94 @@
       }
     }
 
+    function poblarFiltroAreas(items) {
+      const areasUnicas = Array.from(
+        new Set((items || []).map((i) => String(i.area || "").trim()).filter(Boolean))
+      ).sort();
+
+      const areaPrevia = filtroArea.value;
+      filtroArea.innerHTML = `<option value="ALL">Todas las áreas</option>` +
+        areasUnicas.map((a) => `<option value="${escaparHtml(a)}">${escaparHtml(a)}</option>`).join("");
+
+      if (areasUnicas.includes(areaPrevia)) {
+        filtroArea.value = areaPrevia;
+      } else {
+        filtroArea.value = "ALL";
+      }
+    }
+
+    function renderizarRetroalimentacion() {
+      const contenedor = document.getElementById("contenedorRetroalimentacion");
+      const resumen = document.getElementById("resumenRetro");
+      const items = Array.isArray(retroActualCorte) ? retroActualCorte : [];
+
+      if (items.length === 0) {
+        resumen.textContent = "0 preguntas";
+        contenedor.innerHTML = `<p class="subtitulo" style="margin-bottom:0;">No se encontró archivo de retroalimentación para este estudiante en este simulacro.</p>`;
+        return;
+      }
+
+      const areaSel = filtroArea.value;
+      const estadoSel = filtroEstado.value;
+
+      const filtrados = items.filter((item) => {
+        const pasaArea = areaSel === "ALL" || String(item.area || "").trim() === areaSel;
+        const pasaEstado =
+          estadoSel === "ALL" ||
+          (estadoSel === "ACIERTO" && Boolean(item.acerto)) ||
+          (estadoSel === "FALLO" && !Boolean(item.acerto));
+        return pasaArea && pasaEstado;
+      });
+
+      const aciertosTotal = items.filter((i) => Boolean(i.acerto)).length;
+      resumen.textContent = `Mostrando ${filtrados.length} de ${items.length} preguntas (${aciertosTotal} aciertos)`;
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `<p class="subtitulo" style="margin-bottom:0;">No hay preguntas que coincidan con los filtros seleccionados.</p>`;
+        return;
+      }
+
+      const filasHtml = filtrados.map((item) => {
+        const esOk = Boolean(item.acerto);
+        return `
+          <tr class="${esOk ? "fila-acierto" : "fila-fallo"}">
+            <td><strong>#${escaparHtml(item.pregunta)}</strong></td>
+            <td>${escaparHtml(item.area || "—")}</td>
+            <td>${escaparHtml(item.nivel || "—")}</td>
+            <td>${escaparHtml(item.macrotema || "—")}</td>
+            <td>${escaparHtml(item.respuestaEstudiante || "—")}</td>
+            <td><strong>${escaparHtml(item.opcionCorrecta || "—")}</strong></td>
+            <td><span class="${esOk ? "pill-ok" : "pill-err"}">${esOk ? "Acertó" : "Falló"}</span></td>
+            <td>${escaparHtml(item.solucionario || "—")}</td>
+            <td>${escaparHtml(item.tip || "—")}</td>
+            <td>${escaparHtml(item.estrategia || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      contenedor.innerHTML = `
+        <div class="tabla-scroll">
+          <table class="tabla-retro">
+            <thead>
+              <tr>
+                <th># Pregunta</th>
+                <th>Área</th>
+                <th>Nivel</th>
+                <th>Macrotema</th>
+                <th>Respuesta</th>
+                <th>Correcta</th>
+                <th>¿Acertó?</th>
+                <th>Solucionario</th>
+                <th>Tip</th>
+                <th>Estrategia</th>
+              </tr>
+            </thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function seleccionarSimulacro(numSim) {
       if (!datosEstudiante) return;
       const cortes = obtenerCortes(datosEstudiante);
@@ -489,16 +701,17 @@
 
       const simNum = Number(corte.simulacro || 1);
       const simSiguiente = simNum + 1;
-      const objetivoTxt = "SIMULACRO_" + simSiguiente;
+      const objetivoLimpio = quitarGuionBajo(corte.objetivo || ("SIMULACRO " + simSiguiente));
 
       selectorSimulacro.value = String(simNum);
       document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
-      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoTxt;
+      document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoLimpio;
+      document.getElementById("badgeRetroSim").textContent = "Simulacro " + simNum;
 
       document.getElementById("infoExtra").textContent = [
         datosEstudiante.grupo,
         datosEstudiante.semestre,
-        "Objetivo: " + objetivoTxt
+        "Objetivo: " + objetivoLimpio
       ].filter(Boolean).join(" · ");
 
       document.getElementById("etqMetaCl").textContent = `Meta CL Sim ${simSiguiente} (/40)`;
@@ -515,6 +728,12 @@
       document.getElementById("rTotalMeta").textContent = corte.totalMeta;
       document.getElementById("rRango").textContent = corte.rangoRecomendado || "—";
       document.getElementById("archivoOrigen").textContent = corte.archivo ? "Archivo: " + corte.archivo : "";
+
+      retroActualCorte = Array.isArray(corte.retroalimentacion)
+        ? corte.retroalimentacion
+        : (Array.isArray(datosEstudiante.retroalimentacion) ? datosEstudiante.retroalimentacion : []);
+      poblarFiltroAreas(retroActualCorte);
+      renderizarRetroalimentacion();
 
       renderizarPuntajesAnteriores(cortes, simNum);
       dibujarGrafica(cortes, simNum);
@@ -558,17 +777,21 @@
         const cy = yPos(valAct);
         const esActivo = simNum === Number(simSeleccionado);
 
+        const colorPunto = esActivo ? "#2563eb" : "#ea580c";
+        const colorTexto = esActivo ? "#1d4ed8" : "#c2410c";
+        const colorEtiqueta = esActivo ? "#2563eb" : "#57534e";
+
         parts.push(`<g class="nodo-interactivo" data-sim="${simNum}">`);
-        parts.push(`<rect x="${cx - 32}" y="${padT - 8}" width="64" height="${plotH + 34}" fill="transparent" />`);
+        parts.push(`<rect x="${cx - 34}" y="${padT - 8}" width="68" height="${plotH + 34}" fill="transparent" pointer-events="all" />`);
 
         if (esActivo) {
-          parts.push(`<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#fed7aa" stroke-width="2" />`);
-          parts.push(`<circle cx="${cx}" cy="${cy}" r="11" fill="rgba(234, 88, 12, 0.18)" />`);
+          parts.push(`<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#bfdbfe" stroke-width="2" />`);
+          parts.push(`<circle cx="${cx}" cy="${cy}" r="12" fill="rgba(37, 99, 235, 0.22)" />`);
         }
 
-        parts.push(`<circle cx="${cx}" cy="${cy}" r="${esActivo ? 6.5 : 5}" fill="#ea580c" stroke="#ffffff" stroke-width="2" />`);
-        parts.push(`<text x="${cx}" y="${cy - 11}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c2410c">${valAct}</text>`);
-        parts.push(`<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${esActivo ? "800" : "600"}" fill="${esActivo ? "#ea580c" : "#57534e"}">Sim ${simNum}</text>`);
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${esActivo ? 7 : 5}" fill="${colorPunto}" stroke="#ffffff" stroke-width="2" />`);
+        parts.push(`<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${colorTexto}">${valAct}</text>`);
+        parts.push(`<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${esActivo ? "800" : "600"}" fill="${colorEtiqueta}">Sim ${simNum}</text>`);
         parts.push(`</g>`);
       });
 
@@ -584,6 +807,9 @@
     selectorSimulacro.addEventListener("change", () => {
       seleccionarSimulacro(selectorSimulacro.value);
     });
+
+    filtroArea.addEventListener("change", renderizarRetroalimentacion);
+    filtroEstado.addEventListener("change", renderizarRetroalimentacion);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
