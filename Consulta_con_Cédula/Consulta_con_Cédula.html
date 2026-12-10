@@ -437,7 +437,7 @@
 
         <div class="titulo-seccion">
           <h3>Puntaje vs. Simulacro</h3>
-          <span class="badge-naranja" id="badgeSimActivo">Simulacro seleccionado: —</span>
+          <span class="badge-naranja" id="badgeSimActivo">Simulacro activo: —</span>
         </div>
         <div class="grafica-caja">
           <svg class="grafica" id="graficaSvg" viewBox="0 0 800 250"></svg>
@@ -466,7 +466,7 @@
         </div>
 
         <div class="bloque-acumulado" id="bloquePuntajesAnteriores">
-          <h4>Puntajes de Simulacros Anteriores</h4>
+          <h4>Puntajes de Simulacros Anteriores (desde Simulacro 1)</h4>
           <div class="chips-puntaje" id="listaPuntajesAnteriores"></div>
         </div>
 
@@ -708,7 +708,7 @@
       const objetivoTexto = formatearObjetivo(corte.objetivo, simSiguiente);
 
       selectorSimulacro.value = String(simNum);
-      document.getElementById("badgeSimActivo").textContent = "Simulacro seleccionado: " + simNum;
+      document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
       document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoTexto;
       document.getElementById("badgeRetroSim").textContent = "Simulacro " + simNum;
 
@@ -852,7 +852,14 @@
           selectorSimulacro.appendChild(opt);
         });
 
-        document.getElementById("tituloId").textContent = "Identificador: " + data.identificador;
+        const nombreEst = String(
+          data.nombreEstudiante || data.nombre || data.estudiante || ""
+        ).trim();
+
+        document.getElementById("tituloId").textContent = nombreEst
+          ? `Identificador: ${data.identificador} — ${nombreEst}`
+          : `Identificador: ${data.identificador}`;
+
         cajaResultado.classList.add("visible");
         seleccionarSimulacro(cortes[cortes.length - 1].simulacro);
       } catch (err) {
