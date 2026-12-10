@@ -1,3 +1,2 @@
 # Retroalimentacion-Simulacros
-Página web para consultar retroalimentación de simulacros
-https://andreschaverra.github.io/Retroalimentacion-Simulacros/
+Página web para consultar retroalimentación de simulacros por nombre o por Cédula
