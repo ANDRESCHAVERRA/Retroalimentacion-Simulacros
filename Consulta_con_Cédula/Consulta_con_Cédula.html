@@ -21,7 +21,11 @@
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -277,6 +281,42 @@
       color: var(--indigo);
     }
 
+    .bloque-acumulado {
+      display: none;
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bloque-acumulado.visible {
+      display: block;
+    }
+
+    .bloque-acumulado h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--orange-dark);
+      margin-bottom: 0.65rem;
+    }
+
+    .chips-puntaje {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .chip-puntaje {
+      background: var(--surface-soft);
+      border: 1px solid var(--orange-border);
+      border-radius: 9px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .chip-puntaje strong {
+      color: var(--orange-dark);
+    }
+
     .pie-archivo {
       margin-top: 0.85rem;
       font-size: 0.82rem;
@@ -338,6 +378,12 @@
           <div class="tarjeta recomendada"><div class="etiqueta" id="etqTotalMeta">Meta Siguiente (/80)</div><div class="valor indigo" id="rTotalMeta"></div></div>
           <div class="tarjeta"><div class="etiqueta" id="etqRango">Rango Siguiente</div><div class="valor" id="rRango"></div></div>
         </div>
+
+        <div class="bloque-acumulado" id="bloquePuntajesAnteriores">
+          <h4>Puntajes de Simulacros Anteriores (desde Simulacro 2)</h4>
+          <div class="chips-puntaje" id="listaPuntajesAnteriores"></div>
+        </div>
+
         <div class="pie-archivo" id="archivoOrigen"></div>
       </div>
     </div>
@@ -417,6 +463,25 @@
         }));
     }
 
+    function renderizarPuntajesAnteriores(cortes, simNum) {
+      const bloque = document.getElementById("bloquePuntajesAnteriores");
+      const lista = document.getElementById("listaPuntajesAnteriores");
+
+      const anteriores = simNum > 2
+        ? obtenerPuntosHastaCorte(cortes, simNum).filter((p) => p.simulacro > 1 && p.simulacro < simNum)
+        : [];
+
+      if (anteriores.length > 0) {
+        lista.innerHTML = anteriores.map((p) =>
+          `<div class="chip-puntaje"><strong>${p.etiqueta}:</strong> ${p.totalActual}/80</div>`
+        ).join("");
+        bloque.classList.add("visible");
+      } else {
+        lista.innerHTML = "";
+        bloque.classList.remove("visible");
+      }
+    }
+
     function seleccionarSimulacro(numSim) {
       if (!datosEstudiante) return;
       const cortes = obtenerCortes(datosEstudiante);
@@ -451,6 +516,7 @@
       document.getElementById("rRango").textContent = corte.rangoRecomendado || "—";
       document.getElementById("archivoOrigen").textContent = corte.archivo ? "Archivo: " + corte.archivo : "";
 
+      renderizarPuntajesAnteriores(cortes, simNum);
       dibujarGrafica(cortes, simNum);
     }
 
