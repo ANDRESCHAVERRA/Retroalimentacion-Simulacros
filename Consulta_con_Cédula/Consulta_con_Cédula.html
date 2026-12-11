@@ -852,18 +852,7 @@
           selectorSimulacro.appendChild(opt);
         });
 
-        const nombreEst = String(
-          data.nombreEstudiante || data.nombre || data.estudiante || ""
-        ).trim();
-        const nombreLimpio =
-          nombreEst && nombreEst !== String(data.identificador || "").trim()
-            ? nombreEst
-            : "";
-
-        document.getElementById("tituloId").textContent = nombreLimpio
-          ? `Identificador: ${data.identificador} — ${nombreLimpio}`
-          : `Identificador: ${data.identificador}`;
-
+        document.getElementById("tituloId").textContent = "Identificador: " + data.identificador;
         cajaResultado.classList.add("visible");
         seleccionarSimulacro(cortes[cortes.length - 1].simulacro);
       } catch (err) {
