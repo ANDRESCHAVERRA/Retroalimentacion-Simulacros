@@ -437,7 +437,7 @@
 
         <div class="titulo-seccion">
           <h3>Puntaje vs. Simulacro</h3>
-          <span class="badge-naranja" id="badgeSimActivo">Simulacro activo: —</span>
+          <span class="badge-naranja" id="badgeSimActivo">Simulacro seleccionado: —</span>
         </div>
         <div class="grafica-caja">
           <svg class="grafica" id="graficaSvg" viewBox="0 0 800 250"></svg>
@@ -708,7 +708,7 @@
       const objetivoTexto = formatearObjetivo(corte.objetivo, simSiguiente);
 
       selectorSimulacro.value = String(simNum);
-      document.getElementById("badgeSimActivo").textContent = "Simulacro activo: " + simNum;
+      document.getElementById("badgeSimActivo").textContent = "Simulacro seleccionado: " + simNum;
       document.getElementById("badgeObjetivo").textContent = "Objetivo: " + objetivoTexto;
       document.getElementById("badgeRetroSim").textContent = "Simulacro " + simNum;
 
