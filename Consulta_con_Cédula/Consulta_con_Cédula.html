@@ -855,9 +855,13 @@
         const nombreEst = String(
           data.nombreEstudiante || data.nombre || data.estudiante || ""
         ).trim();
+        const nombreLimpio =
+          nombreEst && nombreEst !== String(data.identificador || "").trim()
+            ? nombreEst
+            : "";
 
-        document.getElementById("tituloId").textContent = nombreEst
-          ? `Identificador: ${data.identificador} — ${nombreEst}`
+        document.getElementById("tituloId").textContent = nombreLimpio
+          ? `Identificador: ${data.identificador} — ${nombreLimpio}`
           : `Identificador: ${data.identificador}`;
 
         cajaResultado.classList.add("visible");
